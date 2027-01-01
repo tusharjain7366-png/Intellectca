@@ -19,13 +19,13 @@ VishwasCA
 LoveKaushik
 CAHarshadJaju
 CAMohnishVora
-CAFinalwithAkashKandoi
+CAAakashKandoi
 CAParveenSharma
 CAParveenJindal
 CAJaiChawla
 CAShubhamSinghal
 CAAmitPopli
-BhanwarBorana
+CABhanwarBorana
 VishalBhattad
 CAArvindTuli
 CAJasmeetSingh
