@@ -278,31 +278,113 @@
     ];
 
     const DEFAULT_FACULTIES = [
+      // --- CA FOUNDATION: Accounting ---
       { id: 'ng-f', level: 'foundation', subjectId: 'f-acc', name: 'CA Nitin Goel', ytHandle: 'CANitinGoel', initials: 'NG', color: 'bg-amber-600', subs: '680K', tagline: 'Concept clarity & ICAI illustration marathons' },
       { id: 'aa-f', level: 'foundation', subjectId: 'f-acc', name: 'CA Anshul Agrawal', ytHandle: 'CAAnshulAgrawal', initials: 'AA', color: 'bg-orange-600', subs: '740K', tagline: 'Structured journal & final accounts revisions' },
-      { id: 'ac-f', level: 'foundation', subjectId: 'f-law', name: 'Arjun Chhabra ACT', ytHandle: 'ArjunChhabraTutorial', initials: 'AC', color: 'bg-orange-700', subs: '510K', tagline: 'Case-law mastery & answer-writing templates' },
-      { id: 'ig-f', level: 'foundation', subjectId: 'f-law', name: 'CA Indresh Gandhi', ytHandle: 'CAIndreshGandhi', initials: 'IG', color: 'bg-amber-800', subs: '460K', tagline: 'Story-based Indian Contract Act & SOGA' },
-      { id: 'pp-f', level: 'foundation', subjectId: 'f-qa', name: 'CA Pranav Popat', ytHandle: 'CAPranavPopat', initials: 'PP', color: 'bg-rose-600', subs: '390K', tagline: 'Calculator tricks for TVM & Statistics' },
-      { id: 'mv-f', level: 'foundation', subjectId: 'f-eco', name: 'CA Mohnish Vora', ytHandle: 'CAMohnishVora', initials: 'MV', color: 'bg-stone-700', subs: '450K', tagline: 'Summary charts & RBI monetary policy' },
+      { id: 'hm-f', level: 'foundation', subjectId: 'f-acc', name: 'CA Hardik Manchanda', ytHandle: 'CAHardikManchanda', initials: 'HM', color: 'bg-amber-700', subs: '420K', tagline: 'Clean board-work & step-by-step Accounts' },
+      { id: 'pw-fa', level: 'foundation', subjectId: 'f-acc', name: 'CA Wallah by PW', ytHandle: 'CAWallahbyPW', initials: 'PW', color: 'bg-slate-800', subs: '920K', tagline: 'One-shot marathons & RTP practice' },
 
+      // --- CA FOUNDATION: Business Laws ---
+      { id: 'ac-f', level: 'foundation', subjectId: 'f-law', name: 'Arjun Chhabra ACT', ytHandle: 'ArjunChhabraTutorial', initials: 'AC', color: 'bg-orange-700', subs: '510K', tagline: 'Case-law mastery & answer-writing templates' },
+      { id: 'gs-f', level: 'foundation', subjectId: 'f-law', name: 'CA Gurpreet Singh', ytHandle: 'CAGurpreetSingh', initials: 'GS', color: 'bg-yellow-700', subs: '290K', tagline: 'Crisp section memory techniques for Law' },
+      { id: 'ig-f', level: 'foundation', subjectId: 'f-law', name: 'CA Indresh Gandhi', ytHandle: 'CAIndreshGandhi', initials: 'IG', color: 'bg-amber-800', subs: '460K', tagline: 'Story-based Indian Contract Act & SOGA' },
+      { id: 'sg-f', level: 'foundation', subjectId: 'f-law', name: 'CA Shantam Gupta', ytHandle: 'CAShantamGupta', initials: 'SG', color: 'bg-rose-700', subs: '310K', tagline: 'Rapid revisions & LLP / Companies Act' },
+
+      // --- CA FOUNDATION: Quantitative Aptitude ---
+      { id: 'pp-f', level: 'foundation', subjectId: 'f-qa', name: 'CA Pranav Popat', ytHandle: 'CAPranavPopat', initials: 'PP', color: 'bg-rose-600', subs: '390K', tagline: 'Calculator tricks for TVM & Statistics' },
+      { id: 'nk-f', level: 'foundation', subjectId: 'f-qa', name: 'CA Nishant Kumar', ytHandle: 'CANishantKumar', initials: 'NK', color: 'bg-red-700', subs: '330K', tagline: 'Zero-fear Maths & Logical Reasoning' },
+      { id: 'ac2-f', level: 'foundation', subjectId: 'f-qa', name: 'Anurag Chauhan', ytHandle: 'AnuragChauhan', initials: 'AC', color: 'bg-orange-600', subs: '240K', tagline: 'MCQ speed-solving & PYQ sessions' },
+      { id: 'vc-fq', level: 'foundation', subjectId: 'f-qa', name: 'Vishwas CA', ytHandle: 'VishwasCA', initials: 'VC', color: 'bg-slate-700', subs: '275K', tagline: 'Complete Maths, LR & Stats revision' },
+
+      // --- CA FOUNDATION: Business Economics ---
+      { id: 'lk-f', level: 'foundation', subjectId: 'f-eco', name: 'Love Kaushik', ytHandle: 'LoveKaushik', initials: 'LK', color: 'bg-pink-700', subs: '610K', tagline: 'Graphical intuition for Micro & Macro' },
+      { id: 'hj-f', level: 'foundation', subjectId: 'f-eco', name: 'CA Harshad Jaju', ytHandle: 'CAHarshadJaju', initials: 'HJ', color: 'bg-amber-800', subs: '270K', tagline: 'Exam-oriented Economics notes & MCQs' },
+      { id: 'mv-f', level: 'foundation', subjectId: 'f-eco', name: 'CA Mohnish Vora', ytHandle: 'CAMohnishVora', initials: 'MV', color: 'bg-stone-700', subs: '450K', tagline: 'Summary charts & RBI monetary policy' },
+      { id: 'hm-fe', level: 'foundation', subjectId: 'f-eco', name: 'CA Hardik Manchanda', ytHandle: 'CAHardikManchanda', initials: 'HM', color: 'bg-orange-700', subs: '420K', tagline: 'National Income & Keynesian numericals' },
+
+      // --- CA INTER: Advanced Accounting ---
       { id: 'ak-i', level: 'inter', subjectId: 'i-aa', name: 'CA Aakash Kandoi', ytHandle: 'CAFinalwithAkashKandoi', initials: 'AK', color: 'bg-teal-600', subs: '540K', tagline: 'AS mastery & super-fast revision series' },
       { id: 'ng-i', level: 'inter', subjectId: 'i-aa', name: 'CA Nitin Goel', ytHandle: 'CANitinGoel', initials: 'NG', color: 'bg-cyan-700', subs: '680K', tagline: 'Amalgamation, Branch & Consolidation' },
+      { id: 'ps-i', level: 'inter', subjectId: 'i-aa', name: 'CA Parveen Sharma', ytHandle: 'CAParveenSharma', initials: 'PS', color: 'bg-slate-800', subs: '520K', tagline: 'Deep conceptual Accounting Standards' },
+      { id: 'pj-i', level: 'inter', subjectId: 'i-aa', name: 'CA Parveen Jindal', ytHandle: 'CAParveenJindal', initials: 'PJ', color: 'bg-teal-800', subs: '390K', tagline: 'ICAI SM problems & exam presentation' },
+      { id: 'jc-i', level: 'inter', subjectId: 'i-aa', name: 'CA Jai Chawla', ytHandle: 'CAJaiChawla', initials: 'JC', color: 'bg-emerald-700', subs: '340K', tagline: 'Rapid AS chart revisions & RTPs' },
+
+      // --- CA INTER: Corporate & Other Laws ---
       { id: 'ss-i', level: 'inter', subjectId: 'i-law', name: 'CA Shubham Singhal', ytHandle: 'CAShubhamSinghal', initials: 'SS', color: 'bg-emerald-600', subs: '480K', tagline: 'Keyword-driven Companies Act & FEMA' },
+      { id: 'ig-i', level: 'inter', subjectId: 'i-law', name: 'CA Indresh Gandhi', ytHandle: 'CAIndreshGandhi', initials: 'IG', color: 'bg-teal-700', subs: '460K', tagline: 'Section memory tricks & MTP marathons' },
+      { id: 'gs-i', level: 'inter', subjectId: 'i-law', name: 'CA Gurpreet Singh', ytHandle: 'CAGurpreetSingh', initials: 'GS', color: 'bg-cyan-800', subs: '290K', tagline: 'Amendment lectures & case scenarios' },
+      { id: 'sg-i', level: 'inter', subjectId: 'i-law', name: 'CA Shantam Gupta', ytHandle: 'CAShantamGupta', initials: 'SG', color: 'bg-emerald-800', subs: '310K', tagline: 'Line-by-line bare act simplifications' },
+      { id: 'ab-i', level: 'inter', subjectId: 'i-law', name: 'CA Amit Popli', ytHandle: 'CAAmitPopli', initials: 'AP', color: 'bg-slate-700', subs: '260K', tagline: 'Corporate Law quick recaps' },
+
+      // --- CA INTER: Taxation (DT & GST) ---
       { id: 'bb-i', level: 'inter', subjectId: 'i-tax', name: 'CA Bhanwar Borana', ytHandle: 'BhanwarBorana', initials: 'BB', color: 'bg-cyan-700', subs: '790K', tagline: 'Compact Direct Tax & Finance Act amendments' },
       { id: 'vb-i', level: 'inter', subjectId: 'i-tax', name: 'CA Vishal Bhattad', ytHandle: 'VishalBhattad', initials: 'VB', color: 'bg-teal-700', subs: '620K', tagline: 'Chart-based GST & ITC revisions' },
+      { id: 'at-i', level: 'inter', subjectId: 'i-tax', name: 'CA Arvind Tuli', ytHandle: 'CAArvindTuli', initials: 'AT', color: 'bg-sky-700', subs: '210K', tagline: 'Total Income & TDS practical problems' },
+      { id: 'js-i', level: 'inter', subjectId: 'i-tax', name: 'CA Jasmeet Singh', ytHandle: 'CAJasmeetSingh', initials: 'JS', color: 'bg-teal-600', subs: '490K', tagline: 'DT & GST one-shot marathons' },
+      { id: 'vc-it', level: 'inter', subjectId: 'i-tax', name: 'CA Vijay Sarda', ytHandle: 'CAVijaySarda', initials: 'VS', color: 'bg-cyan-800', subs: '410K', tagline: 'Exam-focused DT amendments & MCQs' },
+
+      // --- CA INTER: Cost & Management Accounting ---
+      { id: 'vr-i', level: 'inter', subjectId: 'i-cost', name: 'CA Vinod Reddy', ytHandle: 'CAVinodReddy', initials: 'VR', color: 'bg-amber-600', subs: '310K', tagline: 'Tabular templates for Standard & Process Costing' },
       { id: 'sk2-i', level: 'inter', subjectId: 'i-cost', name: 'CA Sunil Keswani', ytHandle: 'CASunilKeswani', initials: 'SK', color: 'bg-teal-700', subs: '420K', tagline: 'Full Costing marathons & ICAI PYQs' },
+      { id: 'pp-i', level: 'inter', subjectId: 'i-cost', name: 'CA Pranav Popat', ytHandle: 'CAPranavPopat', initials: 'PP', color: 'bg-cyan-700', subs: '390K', tagline: 'Fast-track Costing & ABC revisions' },
+      { id: 'rg-ic', level: 'inter', subjectId: 'i-cost', name: 'CA Rahul Garg', ytHandle: 'CARahulGarg', initials: 'RG', color: 'bg-indigo-600', subs: '360K', tagline: 'Conceptual derivations & budget solving' },
+
+      // --- CA INTER: Auditing & Ethics ---
       { id: 'sk-i', level: 'inter', subjectId: 'i-aud', name: 'CA Shubham Keswani', ytHandle: 'ShubhamKeswani', initials: 'SK', color: 'bg-sky-700', subs: '430K', tagline: 'SA keywords & memory techniques' },
       { id: 'na-i', level: 'inter', subjectId: 'i-aud', name: 'CA Neeraj Arora', ytHandle: 'NeerajArora', initials: 'NA', color: 'bg-teal-700', subs: '650K', tagline: 'Practical auditing & ethical scenarios' },
-      { id: 'rg-i', level: 'inter', subjectId: 'i-fmsm', name: 'CA Rahul Garg', ytHandle: 'CARahulGarg', initials: 'RG', color: 'bg-indigo-600', subs: '360K', tagline: 'Capital Budgeting, WACC & Leverage' },
+      { id: 'rj-i', level: 'inter', subjectId: 'i-aud', name: 'CA Rishabh Jain', ytHandle: 'CARishabhJain', initials: 'RJ', color: 'bg-blue-700', subs: '280K', tagline: 'Exam-oriented Audit chapters & RTPs' },
+      { id: 'kg-i', level: 'inter', subjectId: 'i-aud', name: 'CA Kapil Goyal', ytHandle: 'CAKapilGoyal', initials: 'KG', color: 'bg-slate-700', subs: '310K', tagline: 'Audit documentation & SA revisions' },
 
+      // --- CA INTER: FM & SM ---
+      { id: 'rg-i', level: 'inter', subjectId: 'i-fmsm', name: 'CA Rahul Garg', ytHandle: 'CARahulGarg', initials: 'RG', color: 'bg-indigo-600', subs: '360K', tagline: 'Capital Budgeting, WACC & Leverage' },
+      { id: 'kk-i', level: 'inter', subjectId: 'i-fmsm', name: 'CA Kishan Kumar', ytHandle: 'CAKishanKumar', initials: 'KK', color: 'bg-violet-600', subs: '295K', tagline: 'Crisp SM keywords & frameworks' },
+      { id: 'mv-i', level: 'inter', subjectId: 'i-fmsm', name: 'CA Mohnish Vora', ytHandle: 'CAMohnishVora', initials: 'MV', color: 'bg-teal-700', subs: '450K', tagline: 'SM charts & FM ratio shortcuts' },
+      { id: 'sk2-if', level: 'inter', subjectId: 'i-fmsm', name: 'CA Sunil Keswani', ytHandle: 'CASunilKeswani', initials: 'SK', color: 'bg-cyan-700', subs: '420K', tagline: 'Working Capital & Dividend Decisions' },
+
+      // --- CA FINAL: Financial Reporting (FR) ---
       { id: 'ak-l', level: 'final', subjectId: 'l-fr', name: 'CA Aakash Kandoi', ytHandle: 'CAFinalwithAkashKandoi', initials: 'AK', color: 'bg-blue-700', subs: '540K', tagline: 'Ind AS 115, 116, 109 & Consolidation' },
       { id: 'aa-l', level: 'final', subjectId: 'l-fr', name: 'CA Ajay Agarwal', ytHandle: 'CAAjayAgarwal', initials: 'AA', color: 'bg-indigo-700', subs: '590K', tagline: 'AIR-1 exam-focused FR revisions' },
+      { id: 'pj-lf', level: 'final', subjectId: 'l-fr', name: 'CA Pratik Jagati', ytHandle: 'CAPratikJagati', initials: 'PJ', color: 'bg-blue-800', subs: '380K', tagline: 'Tricky Ind AS questions & logic' },
+      { id: 'ps-l', level: 'final', subjectId: 'l-fr', name: 'CA Parveen Sharma', ytHandle: 'CAParveenSharma', initials: 'PS', color: 'bg-slate-800', subs: '520K', tagline: 'Complete Ind AS conceptual foundation' },
+      { id: 'sj-l', level: 'final', subjectId: 'l-fr', name: 'CA Sarthak Jain', ytHandle: 'CASarthakJain', initials: 'SJ', color: 'bg-sky-800', subs: '310K', tagline: 'Fast-track FR drone charts & revisions' },
+      { id: 'jc-l', level: 'final', subjectId: 'l-fr', name: 'CA Jai Chawla', ytHandle: 'CAJaiChawla', initials: 'JC', color: 'bg-indigo-800', subs: '340K', tagline: 'Ind AS amendments & RTP marathons' },
+      { id: 'ch-l', level: 'final', subjectId: 'l-fr', name: 'CA Chinmaya Hegde', ytHandle: 'CAChinmayaHegde', initials: 'CH', color: 'bg-blue-600', subs: '195K', tagline: 'Structured Business Combinations' },
+
+      // --- CA FINAL: AFM ---
       { id: 'aa-la', level: 'final', subjectId: 'l-afm', name: 'CA Ajay Agarwal', ytHandle: 'CAAjayAgarwal', initials: 'AA', color: 'bg-indigo-700', subs: '590K', tagline: 'Forex, Derivatives & Mergers solved fast' },
       { id: 'pj-l', level: 'final', subjectId: 'l-afm', name: 'CA Pratik Jagati', ytHandle: 'CAPratikJagati', initials: 'PJ', color: 'bg-blue-800', subs: '380K', tagline: 'Intuitive Black-Scholes & Portfolio tricks' },
+      { id: 'pm-l', level: 'final', subjectId: 'l-afm', name: 'CA Pradnya Mundada', ytHandle: 'CAPradnyaMundada', initials: 'PM', color: 'bg-violet-700', subs: '165K', tagline: 'Clean AFM formula & sum walkthroughs' },
+      { id: 'pk-la', level: 'final', subjectId: 'l-afm', name: 'CA Pavan Karmele', ytHandle: 'CAPavanKarmele', initials: 'PK', color: 'bg-slate-700', subs: '210K', tagline: 'Mutual Funds, Valuation & Interest Rate Risk' },
+      { id: 'rc-la', level: 'final', subjectId: 'l-afm', name: 'CA Rohit Chipper', ytHandle: 'CARohitChipper', initials: 'RC', color: 'bg-blue-700', subs: '175K', tagline: 'Exam-day AFM marathon & theory notes' },
+
+      // --- CA FINAL: Advanced Auditing ---
       { id: 'sk-l', level: 'final', subjectId: 'l-aud', name: 'CA Shubham Keswani', ytHandle: 'ShubhamKeswani', initials: 'SK', color: 'bg-sky-800', subs: '430K', tagline: 'SQC 1, SA 220 & Professional Ethics' },
+      { id: 'pg-l', level: 'final', subjectId: 'l-aud', name: 'CA Pankaj Garg', ytHandle: 'CAPankajGarg', initials: 'PG', color: 'bg-blue-900', subs: '320K', tagline: 'Cracker questions & descriptive answers' },
+      { id: 'al-l', level: 'final', subjectId: 'l-aud', name: 'CA Aarti Lahoti', ytHandle: 'CAAartiLahoti', initials: 'AL', color: 'bg-indigo-700', subs: '290K', tagline: 'Mnemonic-rich SA & CARO revisions' },
+      { id: 'pk-l', level: 'final', subjectId: 'l-aud', name: 'CA Pragnesh Kanabar', ytHandle: 'CAPragneshKanabar', initials: 'PK', color: 'bg-slate-800', subs: '240K', tagline: 'Practical auditing & PE case studies' },
+      { id: 'hs-l', level: 'final', subjectId: 'l-aud', name: 'CA Hemant Somani', ytHandle: 'CAHemantSomani', initials: 'HS', color: 'bg-blue-600', subs: '215K', tagline: 'Group Audit (SA 600) & Bank Audit' },
+      { id: 'ab-l', level: 'final', subjectId: 'l-aud', name: 'CA Abhishek Bansal', ytHandle: 'CAAbhishekBansal', initials: 'AB', color: 'bg-cyan-800', subs: '275K', tagline: 'Rapid audit marathons & RTPs' },
+      { id: 'jd-l', level: 'final', subjectId: 'l-aud', name: 'CA Jyoti Deshwal', ytHandle: 'CAJyotiDeshwal', initials: 'JD', color: 'bg-violet-800', subs: '185K', tagline: 'Clean PE clauses & SA 540/550' },
+
+      // --- CA FINAL: Direct Tax & Intl. Tax ---
       { id: 'bb-l', level: 'final', subjectId: 'l-dt', name: 'CA Bhanwar Borana', ytHandle: 'BhanwarBorana', initials: 'BB', color: 'bg-slate-800', subs: '790K', tagline: 'Transfer Pricing, DTAA & PGBP Compact' },
+      { id: 'aa-ld', level: 'final', subjectId: 'l-dt', name: 'CA Aarish Khan', ytHandle: 'CAAarishKhan', initials: 'AK', color: 'bg-blue-800', subs: '310K', tagline: 'International Tax & Assessment revisions' },
+      { id: 'at-l', level: 'final', subjectId: 'l-dt', name: 'CA Atul Agarwal', ytHandle: 'CAAtulAgarwal', initials: 'AA', color: 'bg-indigo-800', subs: '420K', tagline: 'AIR-1 DT revision videos & PYQs' },
+      { id: 'sj-ld', level: 'final', subjectId: 'l-dt', name: 'CA Siddharth Agarwal', ytHandle: 'CASiddharthAgarwal', initials: 'SA', color: 'bg-sky-900', subs: '260K', tagline: 'Structured sections & penalty charts' },
+      { id: 'vg-l', level: 'final', subjectId: 'l-dt', name: 'CA Vinod Gupta', ytHandle: 'CAVinodGupta', initials: 'VG', color: 'bg-slate-700', subs: '220K', tagline: 'Deep Finance Act amendment analysis' },
+
+      // --- CA FINAL: Indirect Tax (GST & Customs) ---
       { id: 'vb-l', level: 'final', subjectId: 'l-idt', name: 'CA Vishal Bhattad', ytHandle: 'VishalBhattad', initials: 'VB', color: 'bg-cyan-800', subs: '620K', tagline: 'GST Place of Supply, ITC & Customs' },
-      { id: 'ss-li', level: 'final', subjectId: 'l-ibs', name: 'CA Shubham Singhal', ytHandle: 'CAShubhamSinghal', initials: 'SS', color: 'bg-sky-800', subs: '480K', tagline: 'Cross-subject case studies & strategy' }
+      { id: 'ks-l', level: 'final', subjectId: 'l-idt', name: 'CA Karan Sheth', ytHandle: 'CAKaranSheth', initials: 'KS', color: 'bg-indigo-800', subs: '190K', tagline: 'Crisp Customs Valuation & Baggage Rules' },
+      { id: 'ak-li', level: 'final', subjectId: 'l-idt', name: 'CA Akshansh Garg', ytHandle: 'CAAkshanshGarg', initials: 'AG', color: 'bg-blue-700', subs: '340K', tagline: 'Rapid IDT amendments & FTP revisions' },
+      { id: 'rj-li', level: 'final', subjectId: 'l-idt', name: 'CA Riddhi Baghmar', ytHandle: 'CARiddhiBaghmar', initials: 'RB', color: 'bg-violet-700', subs: '230K', tagline: 'Smart GST notes & MCQ marathons' },
+      { id: 'yg-l', level: 'final', subjectId: 'l-idt', name: 'CA Yashvant Mangal', ytHandle: 'CAYashvantMangal', initials: 'YM', color: 'bg-slate-800', subs: '360K', tagline: 'Complete IDT master-classes & RTPs' },
+
+      // --- CA FINAL: Integrated Business Solutions (IBS) ---
+      { id: 'rc-l', level: 'final', subjectId: 'l-ibs', name: 'CA Rohit Chipper', ytHandle: 'CARohitChipper', initials: 'RC', color: 'bg-slate-700', subs: '175K', tagline: 'Open-book indexing & case study strategy' },
+      { id: 'sj-li', level: 'final', subjectId: 'l-ibs', name: 'CA Sarthak Jain', ytHandle: 'CASarthakJain', initials: 'SJ', color: 'bg-blue-800', subs: '310K', tagline: 'Cross-subject FR + Audit + Law integration' },
+      { id: 'at-li', level: 'final', subjectId: 'l-ibs', name: 'CA Amit Tated', ytHandle: 'CAAmitTated', initials: 'AT', color: 'bg-indigo-700', subs: '205K', tagline: 'ICAI Case Study Digest walkthroughs' },
+      { id: 'ss-li', level: 'final', subjectId: 'l-ibs', name: 'CA Shubham Singhal', ytHandle: 'CAShubhamSinghal', initials: 'SS', color: 'bg-sky-800', subs: '480K', tagline: 'Corporate Law & IBS strategic answers' }
     ];
 
     const TEMPLATES = [
