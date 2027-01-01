@@ -645,6 +645,28 @@ display:none;
 }
 }
 
+#feed{display:block;margin-block:24px}
+#feed .libhead,#feed .libtabs,#feed .libactions,#feed .libfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#feed .libhead{justify-content:space-between;margin-bottom:10px}
+#feed h2{margin:0}
+#feed button{width:auto;margin:0;justify-content:center;font-size:14px;cursor:pointer}
+#feed .libtabs button,#feed [data-refresh],#feed .libfoot button{background:var(--card);color:var(--ink,var(--text));border:1px solid var(--line,var(--border));border-radius:20px;padding:8px 14px}
+#feed button[aria-pressed=true],#feed .libactions .primary{background:#553ecc;color:white;border-color:#553ecc}
+#feed .libmsg{color:var(--muted);font-size:14px;margin:12px 0 16px;line-height:1.6}
+#feed .libcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
+#feed article{background:var(--card);min-width:0;overflow:hidden;border-radius:16px;border:1px solid var(--line,var(--border));display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;margin:0;transition:box-shadow .2s}
+#feed article:hover{box-shadow:0 6px 18px #503ac71a}
+#feed .libopen{display:block;border:none;text-align:left;width:100%;padding:0;background:transparent;border-radius:0}
+#feed .libopen:hover strong{text-decoration:underline}
+#feed .libopen img,#feed .libplaceholder{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:0;margin:0;background:#211c48;color:white}
+#feed .libplaceholder{display:grid;place-items:center;aspect-ratio:4/1;background:linear-gradient(115deg,#29265b,#5a42c8)}
+#feed strong{display:-webkit-box;overflow:hidden;-webkit-line-clamp:3;-webkit-box-orient:vertical;font-size:16px;line-height:1.4;margin:14px 15px 6px;overflow-wrap:anywhere}
+#feed small{margin:0 15px 16px;font-size:12px;overflow-wrap:anywhere;color:var(--muted)}
+#feed .libactions{padding:0 14px 15px;margin-top:auto}
+#feed .libactions button{flex:1;padding:10px;border-radius:10px;border:none;display:flex;align-items:center;justify-content:center}
+#feed .libactions button:not(.primary){background:var(--light,var(--soft));color:var(--ac,var(--accent))}
+#feed .libfoot{justify-content:center;margin-top:18px}
+
 </style>
 </head>
 
@@ -708,6 +730,7 @@ CA Final
 
 <small>EXPLORE</small>
 
+<button onclick="go('library')">Lecture feed</button>
 <button onclick="go('directory')">
 All Faculties
 </button>
@@ -913,6 +936,7 @@ function reset(){
 
 // PAGE NAVIGATION
 
+let selectedPaper=-1;
 function go(view='home',i=0){
 
  reset();
@@ -942,6 +966,7 @@ function go(view='home',i=0){
  }
 
  else if(view==='paper'){
+ selectedPaper=i;
 
  root.innerHTML=
  button(
@@ -950,17 +975,20 @@ function go(view='home',i=0){
  )+
  '<h1>'+esc(p.title)+'</h1>'+
  '<p>Choose your faculty</p>'+
- directory(p.names);
+ directory(p.names)+'<section id="feed"></section>';
+ showLibrary({paper:i,level:p.level});
 
  }
 
  else if(view==='directory'){
+ selectedPaper=-1;
 
  root.innerHTML=
  '<h1>All Faculties</h1>'+
  '<p>'+names.length+
  ' faculty and channel listings</p>'+
  directory(names);
+ showLibrary({});
 
  }
 
@@ -978,7 +1006,7 @@ function go(view='home',i=0){
 
  else{
 
- let top='';
+ let top=view==='library'?'<h1>Lecture feed</h1>':'';
 
  if(view==='home'){
 
@@ -1001,11 +1029,12 @@ function go(view='home',i=0){
  '<h1>'+esc(n)+'</h1>'+
  '<p>@'+esc(handle(n))+
  ' · Channel uploads may cover multiple papers.</p>'+
- button('Refresh videos',"go('faculty',"+i+")");
+ '<small>Results are based on video titles. Check the uploader and syllabus.</small>';
 
  }
 
  if(view==='search'){
+ selectedPaper=-1;
 
  const match=s=>
  s.toLowerCase().includes(term.toLowerCase());
@@ -1024,124 +1053,118 @@ function go(view='home',i=0){
 
  }
 
- root.innerHTML=
- top+
- '<h2>Video library</h2>'+
- '<div class="grid" id="feed"></div>'+
- '<div id="more"></div>';
-
- load();
-
+ const pick=papers[selectedPaper]?.names.includes(n)?selectedPaper:papers.findIndex(item=>item.names.includes(n));
+ root.innerHTML=top+'<section id="feed"></section>';
+ showLibrary(view==='faculty'?{paper:pick,level:papers[pick]?.level,channel:handle(n),teacher:n}:view==='search'?{text:term}:{});
  }
-
 }
-
-// REAL SUPABASE VIDEO LOADER
-
-async function load(){
-
- const v=version;
-
- const q=new URLSearchParams({
- select:'id,title,channel,published_at',
- order:'published_at.desc,id.asc,channel.asc',
- limit:25,
- offset:videos.length
- });
-
- if(page==='faculty'){
-
- q.set('channel','eq.'+handle(names[index]));
-
+const SUPABASE_URL = 'https://yeshziuhucvaeupyugdg.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_z_KvjBBWmGemh0l8_Lkdog_PReCWoJB';
+    // Shared catalogue. Queries read only the public lecture cache.
+const paperTopics=[
+ 'accounting|accounts|depreciation|journal entries|partnership accounts','business law|foundation.*law|law.*foundation','quantitative aptitude|business math|logical reasoning|statistics|foundation.*math','economics|national income',
+ 'adv(anced)?[ .]+account|inter[ |:-]+account|accounting standard','inter.*law|law.*inter|corporate law|companies act','inter.*(tax|gst| dt )|(tax|gst| dt ).*inter','costing|cost accounting|marginal cost|standard cost','inter.*audit|audit.*inter','financial management|strategic management|inter.*(fm|sm)([^a-z]|$)',
+ 'financial reporting|ind[ -]?as[ -]?[0-9]|(^|[^a-z])fr([^a-z]|$)','advanced financial management|(^|[^a-z])afm([^a-z]|$)|portfolio management|derivatives','final.*audit|audit.*final|advanced audit','(^|[^a-z])direct tax|(^|[^a-z])dt([^a-z]|$)|income tax|international taxation','(^|[^a-z])(idt|gst)([^a-z]|$)|indirect tax|customs|place of supply','integrated business|(^|[^a-z])ibs([^a-z]|$)'
+]
+const classWords='lecture|revision|marathon|one[ -]?shot|chapter|questions?|class [0-9]|practice|concept|solved|mcq|(^|[^a-z])(pyq|rtp|mtp|day[ -]*[0-9])'
+const unwanted='#[ ]*(yt)?short|youtube ?short|new batch|announcement|giveaway|unboxing|vlog|enroll now|admission open|revision strategy|^tips|^how to tackle|struggling with'
+const courseNames=['CA Foundation','CA Inter','CA Final']
+const courseTerms=['foundation','ca[ -]?inter','ca[ -]?final']
+function catalogueQuery(filters,offset){
+ const q=new URLSearchParams({select:'id,title,channel,published_at',order:'published_at.desc,id.asc,channel.asc',limit:13,offset})
+ q.append('title','not.imatch.'+unwanted)
+ if(filters.channel)q.set('channel','eq.'+filters.channel)
+ if(filters.text)q.append('title','ilike.*'+filters.text.replace(/[%_*\\]/g,' ').trim().slice(0,120)+'*')
+ for(const pattern of filters.rules||[])q.append('title','imatch.'+pattern)
+ return q
+}
+function choicesFor({paper=-1,level=-1,channel='',text='',teacher=''}) {
+ const topic=paperTopics[paper],course=courseTerms[level],list=[]
+ const offer=(label,rules,other={})=>list.push({label,rules,...other})
+ if(text){offer('Search results',[],{text});return list}
+ if(channel){
+ if(topic)offer('From @'+channel+' · paper matches',[topic,classWords],{channel})
+ if(!topic)offer('Study videos from @'+channel,[classWords],{channel})
+ if(teacher)offer('No matching channel lectures. These titles mention '+teacher+'. Check the channel on each card.',topic?[topic]:[classWords],{text:teacher})
  }
-
- if(page==='search'){
-
- q.set(
- 'title',
- 'ilike.*'+term.replace(/[%_*\\]/g,' ')+'*'
- );
-
+ const prefix=channel?'No matching lectures from this faculty. ':''
+ if(topic){
+ if(course)offer(prefix+'Paper matches across channels',[topic,course,classWords])
+ offer(prefix+'Related titles across channels and levels',[topic])
  }
-
- $('#more').textContent='Loading videos…';
-
+ if(course)offer(prefix+(topic?'Other '+courseNames[level]+' lectures':'Latest '+courseNames[level]+' lectures'),[course,classWords])
+ offer(prefix+(topic||channel?'Other CA lectures':'Latest CA lectures'),[classWords])
+ return list
+}
+function showLibrary(options){
+ const host=document.querySelector('#feed')
+ if(!host)return
+ host.innerHTML='<div class="libhead"><h2>YouTube lectures</h2><button type=button data-refresh>Refresh</button></div><div class=libtabs></div><div class=libmsg role=status></div><div class=libcards></div><div class=libfoot></div>'
+ const find=s=>host.querySelector(s),tabs=find('.libtabs'),cards=find('.libcards'),msg=find('.libmsg'),foot=find('.libfoot')
+ let run=0,controller,filters,offset,seen
+ const buttonFor=(label,fn,cls='')=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=fn;return b}
+ const previews=()=>typeof ready!=='function'||ready()
+ function cardFor(v){
+ const el=document.createElement('article')
+ const title=buttonFor('',()=>play(v),'libopen')
+ const img=previews()?'<img alt="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg">':'<span class=libplaceholder>▶ &nbsp; YouTube lecture</span>'
+ title.innerHTML=img+'<strong>'+esc(v.title)+'</strong>'
+ title.title=v.title
+ const line=document.createElement('small')
+ line.textContent='YouTube · @'+v.channel+' · '+new Date(v.published_at).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'})
+ const buttons=document.createElement('div')
+ buttons.className='libactions'
+ buttons.append(buttonFor('Watch',()=>play(v),'primary'),buttonFor('Schedule',()=>add(v)))
+ el.append(title,line,buttons);return el
+ }
+ function start(){
+ controller?.abort();run++;filters=choicesFor(options);offset=0;seen=new Set()
+ cards.replaceChildren();tabs.replaceChildren()
+ if(!options.channel&&!options.text&&options.paper==null){
+ ['All levels',...courseNames].forEach((label,i)=>{
+ const b=buttonFor(label,()=>{options.level=i-1;start()})
+ b.setAttribute('aria-pressed',String((options.level??-1)===i-1));tabs.append(b)
+ })
+ }
+ if(options.channel&&options.paper>=0)tabs.append(buttonFor('More from this channel',()=>{options={channel:options.channel,teacher:options.teacher};start()}))
+ if(!previews())tabs.append(buttonFor('Enable YouTube previews',()=>{pending=()=>{if(host.isConnected)start()};showNotice()},'accent'))
+ load()
+ }
+ async function load(){
+ const key=run
+ foot.replaceChildren();msg.textContent='Finding lectures…'
  try{
-
- const r=await fetch(
- 'https://yeshziuhucvaeupyugdg.supabase.co/rest/v1/ica_lectures?'+q,
- {
- headers:{
- apikey:'sb_publishable_z_KvjBBWmGemh0l8_Lkdog_PReCWoJB'
- },
- signal:AbortSignal.timeout(15000)
+ while(filters.length){
+ const f=filters[0]
+ controller=new AbortController()
+ const controllerSafe=controller,timeout=setTimeout(()=>controllerSafe.abort(),14000)
+ let rows
+ try{
+ const res=await fetch(SUPABASE_URL+'/rest/v1/ica_lectures?'+catalogueQuery(f,offset),{headers:{apikey:SUPABASE_ANON_KEY},signal:controllerSafe.signal})
+ if(!res.ok)throw Error()
+ rows=await res.json()
+ if(!Array.isArray(rows))throw Error()
+ }finally{clearTimeout(timeout)}
+ if(key!==run||!host.isConnected)return
+ const batch=rows.slice(0,12)
+ offset+=batch.length
+ for(const v of batch){
+ if(!/^[\w-]{11}$/.test(v.id)||seen.has(v.id))continue
+ seen.add(v.id);cards.append(cardFor(v))
  }
- );
-
- if(!r.ok){
- throw Error('Unable to load videos');
+ if(!seen.size&&rows.length<13&&filters.length>1){filters.shift();offset=0;continue}
+ msg.textContent=seen.size?f.label:'No matching uploads. Try a different title or paste a YouTube link.'
+ if(rows.length>12)foot.append(buttonFor('Load more lectures',load,'accent'))
+ if(!seen.size)foot.append(buttonFor('Browse latest lectures',()=>{options={};start()}),buttonFor('Add lecture',()=>add()))
+ return
  }
-
- const rows=await r.json();
-
- if(v!==version)return;
-
- for(const x of rows.slice(0,24)){
-
- const k=videos.push(x)-1;
-
- if(!/^[\w-]{11}$/.test(x.id))continue;
-
- $('#feed').insertAdjacentHTML(
- 'beforeend',
- `<article>
-
- <button
- class="video"
- onclick="play(videos[${k}])">
-
- <img
- loading="lazy"
- alt=""
- src="https://i.ytimg.com/vi/${x.id}/mqdefault.jpg">
-
- <b>${esc(x.title)}</b>
-
- <small>
- @${esc(x.channel)} ·
- ${new Date(x.published_at).toLocaleDateString('en-IN')}
- </small>
-
- </button>
-
- ${button(
- 'Schedule lecture',
- 'add(videos['+k+'])'
- )}
-
- </article>`
- );
-
+ }catch{
+ if(key!==run||!host.isConnected)return
+ msg.textContent='Could not reach the lecture library. You can retry or add a YouTube link.'
+ foot.append(buttonFor('Retry',load,'accent'),buttonFor('Add lecture',()=>add()))
  }
-
- $('#more').innerHTML=
- rows.length>24?
- button('Load more videos','load()'):
- videos.length?'':
- 'No matching videos yet. Try another faculty or add a YouTube link.';
-
- }catch(error){
-
- if(v===version){
-
- $('#more').innerHTML=
- 'Could not load videos. '+
- button('Retry','load()');
-
  }
-
- }
-
+ find('[data-refresh]').onclick=start;start()
 }
 
 // LOCAL STORAGE
