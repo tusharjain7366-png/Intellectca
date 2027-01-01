@@ -1,0 +1,14 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>IntellectCA • Study desk</title>
+<link rel=stylesheet href="style.css"></head><body>
+<header><button aria-label="Toggle sidebar" id=menu onclick="if(innerWidth<=850&&page==='player'){go('home')}document.body.classList.toggle('toggle')"><i data-lucide=menu></i></button><button onclick="go('home')" class=logo><i data-lucide=graduation-cap></i>Intellect<b>CA</b></button>
+<form id=search><i data-lucide=search></i><input aria-label="Search lectures or faculty" placeholder="Search YouTube or faculty…" id=query required></form>
+<button aria-label="Toggle dark mode" onclick="if(innerWidth<=850&&page==='player'){go('home')}document.body.classList.toggle('dark')"><i data-lucide=moon></i></button>
+<button id=account onclick="go('account')">Sign in</button><button class=primary onclick="add()"><i data-lucide=plus></i>Add lecture</button></header>
+<aside></aside><main></main>
+<dialog><form id=editor><h2>Schedule a class</h2><p>Paste a YouTube video or playlist. Choose any time in Indian Standard Time (IST).</p><label>YouTube link<input type=url required id=link placeholder="https://youtu.be/…"></label><label>Your own class label<input id=titleInput maxlength=180 placeholder="e.g. Ind AS 115 revision"></label><label>Class date<input type=date id=when required></label><div id=classTime></div>
+<div id=series><label>Repeat<select id=cadence><option value=once>Once</option><option value=daily>Daily</option><option value=work>Monday to Friday</option><option value=week>Weekly</option></select></label>
+<label hidden id=countLabel>Number of classes<input type=number min=1 max=90 value=5 id=count></label></div>
+<div id=listBox hidden><label>Starting video number<input id=position type=number min=1 max=5000 value=1></label><small>Each class advances one playlist position. Check playlist length and order on YouTube.</small></div>
+<label class=check><input type=checkbox id=auto> Try to start when this tab is open</label><small>Requires YouTube consent. Keep this tab visible and your device awake. You may need to press Play.</small>
+<p role=alert id=warning></p><div class=row><button type=button onclick="this.closest('dialog').close()">Cancel</button><button name=watch formnovalidate>Watch now</button><button class=primary>Schedule</button></div></form></dialog>
+<script src=icons.js></script><script src=data.js></script><dialog id=notice></dialog><script src=india.js></script><script src=community.js></script><script src=desk.js></script><script src=class.js></script><script src=study.js></script></body></html>

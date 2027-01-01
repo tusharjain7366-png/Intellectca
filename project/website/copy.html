@@ -1,0 +1,9 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>IntellectCA source</title><link rel=stylesheet href=style.css><section class=panel style="max-width:800px;margin:6vh auto"><h1>IntellectCA source</h1><p>Copy the full single-file preview into index.html on a new GitHub branch. Keep the sync files unchanged. For private testing only.</p><button class=primary disabled>Copy index.html</button><p role=status>Loading…</p><textarea aria-label="Complete HTML" readonly rows=14></textarea></section>
+<script>
+const b=document.querySelector('button'),a=document.querySelector('textarea'),msg=document.querySelector('[role=status]')
+fetch('source.txt').then(r=>r.text()).then(s=>{
+if(!s.startsWith('<!doctype html>')||!s.trim().endsWith('</html>'))throw Error()
+a.value=s;b.disabled=false;msg.textContent='Ready to copy. Includes the publishable Supabase key only.'
+b.onclick=async()=>{try{await navigator.clipboard.writeText(s);msg.textContent='Copied. Paste into index.html with Ctrl + V.'}catch{a.focus();a.select();msg.textContent='Press Ctrl + C to copy the selected code.'}}
+}).catch(()=>msg.textContent='Could not load the source. Refresh to retry.')
+</script></html>

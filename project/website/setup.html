@@ -1,0 +1,94 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>IntellectCA | Community setup</title><link rel=stylesheet href=style.css><section class=panel style="max-width:820px;margin:5vh auto"><a href="/">← Study desk</a><h1>Community setup</h1><p>Owner only · Private adult pilot</p><h2>1. Enable student sign-in</h2><p>In Supabase Authentication → Emails → Templates, include <code>Your IntellectCA code is {{ .Token }}</code> in both Confirm signup and Magic Link. Configure custom SMTP for external students. Before inviting testers, restrict sign-ups to your pilot group and verify email delivery. Never share codes or secret keys.</p>
+<h2>2. Install the community database</h2><p>Review this script. It creates a separate ica_club schema and one authenticated function. All confirmed Supabase email users who accept the 18+ rules can join. This is a self-declaration, not age verification. The script does not change your lecture tables.</p><p>Copy the setup SQL into a new query in the <a target="_blank" rel="noopener" href="https://supabase.com/dashboard/project/yeshziuhucvaeupyugdg/sql">Supabase SQL Editor</a>. Click Run once. Return here, open the study desk, sign in and join. Test with two separate adult accounts in different browser profiles before wider use.</p><textarea readonly rows=9 aria-label="setup SQL">-- IntellectCA adult pilot. Run once in Supabase SQL Editor as project owner.
+begin;
+create schema if not exists ica_club;
+revoke all on schema ica_club from public,anon,authenticated;
+create table if not exists ica_club.members(
+ id uuid primary key default gen_random_uuid(), account uuid unique not null references auth.users(id) on delete cascade,
+ banned boolean not null default false, joined timestamptz default now(),
+ paper text, skill text, goal text, slot text, updated timestamptz);
+create table if not exists ica_club.posts(
+ id uuid primary key default gen_random_uuid(), author uuid references ica_club.members on delete cascade,
+ room text not null, body text not null, sent timestamptz default now(), hidden boolean default false);
+create index if not exists club_room on ica_club.posts(room,sent desc);
+create index if not exists club_author on ica_club.posts(author,sent desc);
+create table if not exists ica_club.links(
+ sender uuid references ica_club.members on delete cascade, recipient uuid references ica_club.members on delete cascade,
+ kind text, sent timestamptz default now(), primary key(sender,recipient,kind));
+create table if not exists ica_club.reports(
+ reporter uuid references ica_club.members on delete cascade,target uuid references ica_club.members on delete cascade,
+ post uuid references ica_club.posts on delete set null,reason text,created timestamptz default now(),resolved boolean default false,
+ primary key(reporter,target));
+revoke all on all tables in schema ica_club from public,anon,authenticated;
+create or replace function public.ica_social(op text, args jsonb default &#x27;{}&#x27;::jsonb)
+returns jsonb language plpgsql security definer set search_path=pg_catalog,ica_club,pg_temp as $$
+declare me members%rowtype; peer uuid:=(args-&gt;&gt;&#x27;peer&#x27;)::uuid; r text:=args-&gt;&gt;&#x27;room&#x27;; msg text:=btrim(args-&gt;&gt;&#x27;body&#x27;);
+ valid boolean:=coalesce(r in (&#x27;f-acc&#x27;,&#x27;f-law&#x27;,&#x27;f-qa&#x27;,&#x27;f-eco&#x27;,&#x27;i-aa&#x27;,&#x27;i-law&#x27;,&#x27;i-tax&#x27;,&#x27;i-cost&#x27;,&#x27;i-aud&#x27;,&#x27;i-fmsm&#x27;,&#x27;l-fr&#x27;,&#x27;l-afm&#x27;,&#x27;l-aud&#x27;,&#x27;l-dt&#x27;,&#x27;l-idt&#x27;,&#x27;l-ibs&#x27;),false);
+ connected boolean:=false; incoming boolean:=false; pid uuid:=(args-&gt;&gt;&#x27;post&#x27;)::uuid;
+begin
+ if auth.uid() is null or not exists(select from auth.users where id=auth.uid() and email_confirmed_at is not null) then raise exception &#x27;Verify email first&#x27;; end if;
+ if op=&#x27;join&#x27; and args-&gt;&gt;&#x27;adult&#x27;=&#x27;true&#x27; then insert into members(account) values(auth.uid()) on conflict do nothing; end if;
+ select * into me from members where account=auth.uid() for update;
+ if me.id is null then return &#x27;{&quot;join&quot;:true}&#x27;;end if;
+ if me.banned then return &#x27;{&quot;banned&quot;:true}&#x27;;end if;
+ if op=&#x27;profile&#x27; and not valid then raise exception &#x27;Choose a subject&#x27;;end if;
+ if peer is not null then
+  if peer=me.id or not exists(select from members where id=peer and not banned) then raise exception &#x27;Unavailable&#x27;;end if;
+  perform pg_advisory_xact_lock(hashtext(least(peer,me.id)::text),hashtext(greatest(peer,me.id)::text));
+  if op=&#x27;unblock&#x27; then delete from links where sender=me.id and recipient=peer and kind=&#x27;block&#x27;;return &#x27;{}&#x27;;end if;
+  if op in (&#x27;report&#x27;,&#x27;block&#x27;,&#x27;disconnect&#x27;) then
+   if op=&#x27;report&#x27; then
+    if pid is not null and not exists(select from posts where id=pid and author=peer and (room not like &#x27;dm:%&#x27; or room=&#x27;dm:&#x27;||least(peer,me.id)||&#x27;:&#x27;||greatest(peer,me.id))) then raise exception &#x27;Invalid message&#x27;;end if;
+    insert into reports(reporter,target,post,reason) values(me.id,peer,pid,left(args-&gt;&gt;&#x27;reason&#x27;,150))
+    on conflict(reporter,target) do update set post=excluded.post,reason=excluded.reason,created=now(),resolved=false;
+   end if;
+   delete from links where kind=&#x27;invite&#x27; and ((sender=me.id and recipient=peer) or (sender=peer and recipient=me.id));
+   if op&lt;&gt;&#x27;disconnect&#x27; then insert into links(sender,recipient,kind) values(me.id,peer,&#x27;block&#x27;) on conflict do nothing; end if;
+   return &#x27;{}&#x27;;
+  end if;
+  if exists(select from links where kind=&#x27;block&#x27; and ((sender=me.id and recipient=peer) or (sender=peer and recipient=me.id))) then raise exception &#x27;Unavailable&#x27;;end if;
+  incoming:=exists(select from links where sender=peer and recipient=me.id and kind=&#x27;invite&#x27;);
+  connected:=incoming and exists(select from links where sender=me.id and recipient=peer and kind=&#x27;invite&#x27;);
+  if op=&#x27;invite&#x27; then
+   if me.paper is null or not exists(select from members where id=peer and paper=me.paper) then raise exception &#x27;Select the same paper&#x27;;end if;
+   if (select count(*) from links where sender=me.id and kind=&#x27;invite&#x27;)&gt;=20 then raise exception &#x27;Invitation limit&#x27;;end if;
+   insert into links(sender,recipient,kind) values(me.id,peer,&#x27;invite&#x27;) on conflict do nothing;
+   return &#x27;{}&#x27;;
+  end if;
+  if op in (&#x27;send&#x27;,&#x27;read&#x27;) then
+   if not connected then raise exception &#x27;Both students must agree&#x27;;end if;
+   r:=&#x27;dm:&#x27;||least(peer,me.id)||&#x27;:&#x27;||greatest(peer,me.id);
+  end if;
+ elsif op in (&#x27;send&#x27;,&#x27;read&#x27;,&#x27;profile&#x27;) and not valid then raise exception &#x27;Choose a subject&#x27;;
+ end if;
+ if op=&#x27;off&#x27; or op=&#x27;profile&#x27; then
+  if op=&#x27;profile&#x27; and not coalesce((args-&gt;&gt;&#x27;skill&#x27;) in (&#x27;Learning&#x27;,&#x27;Practising&#x27;,&#x27;Confident&#x27;) and (args-&gt;&gt;&#x27;goal&#x27;) in (&#x27;Explain concepts&#x27;,&#x27;Solve questions&#x27;,&#x27;Revise together&#x27;) and (args-&gt;&gt;&#x27;slot&#x27;) in (&#x27;Morning&#x27;,&#x27;Afternoon&#x27;,&#x27;Evening&#x27;,&#x27;Night&#x27;),false) then raise exception &#x27;Complete your profile&#x27;;end if;
+  if op=&#x27;off&#x27; or me.paper is distinct from r then delete from links where kind=&#x27;invite&#x27; and (sender=me.id or recipient=me.id);end if;
+  update members set paper=case when op=&#x27;off&#x27; then null else r end,skill=args-&gt;&gt;&#x27;skill&#x27;,goal=args-&gt;&gt;&#x27;goal&#x27;,slot=args-&gt;&gt;&#x27;slot&#x27;,updated=now() where id=me.id;
+  return &#x27;{}&#x27;;
+ elsif op=&#x27;send&#x27; then
+  if msg is null or length(msg) not between 1 and 700 or msg ~* &#x27;(https?://|www[.]|@|[0-9]{10})&#x27; then raise exception &#x27;Check your text&#x27;;end if;
+  if exists(select from posts where author=me.id and sent&gt;now()-interval &#x27;3 seconds&#x27;) then raise exception &#x27;Please wait three seconds&#x27;;end if;
+  insert into posts(author,room,body) values(me.id,r,msg);return &#x27;{}&#x27;;
+ elsif op=&#x27;read&#x27; then
+  return jsonb_build_object(&#x27;posts&#x27;,coalesce((select jsonb_agg(x order by sent) from (
+   select p.id,p.author,p.body,p.sent from posts p join members m on m.id=p.author
+   where p.room=r and not p.hidden and not m.banned and not exists(select from links where kind=&#x27;block&#x27; and ((sender=m.id and recipient=me.id) or (sender=me.id and recipient=m.id)))
+   order by p.sent desc limit 60)x),&#x27;[]&#x27;::jsonb));
+ end if;
+ return jsonb_build_object(&#x27;id&#x27;,me.id,&#x27;paper&#x27;,me.paper,&#x27;goal&#x27;,me.goal,&#x27;slot&#x27;,me.slot,&#x27;skill&#x27;,me.skill,
+ &#x27;blocked&#x27;,(select coalesce(jsonb_agg(recipient),&#x27;[]&#x27;::jsonb) from links where sender=me.id and kind=&#x27;block&#x27;),
+ &#x27;people&#x27;,(select coalesce(jsonb_agg(x),&#x27;[]&#x27;::jsonb) from (
+ select m.id,m.skill,m.goal,m.slot,
+ exists(select from links where sender=me.id and recipient=m.id and kind=&#x27;invite&#x27;) as outgoing,
+ exists(select from links where sender=m.id and recipient=me.id and kind=&#x27;invite&#x27;) as incoming
+ from members m where m.paper=me.paper and m.id&lt;&gt;me.id and not m.banned
+ and not exists(select from links where kind=&#x27;block&#x27; and ((sender=m.id and recipient=me.id) or (sender=me.id and recipient=m.id)))
+ order by incoming desc,outgoing desc,(m.slot=me.slot) desc,(m.goal=me.goal) desc,m.updated desc limit 80)x));
+end $$;
+revoke all on function public.ica_social(text,jsonb) from public,anon;
+grant execute on function public.ica_social(text,jsonb) to authenticated;
+commit;
+</textarea><button class=primary onclick="let t=this.previousElementSibling;t.select();navigator.clipboard.writeText(t.value).then(()=>this.textContent='Copied',()=>this.textContent='Press Ctrl+C')">Copy setup SQL</button><h2>3. Review reports</h2><p>There are no automatic moderator notifications. Assign an owner to check this query regularly. Keep reports confidential. Reports block contact immediately. Investigate before deciding on a ban.</p><textarea readonly rows=9 aria-label="review query">select r.created,r.target,r.reason,r.post,p.body,r.reporter
+from ica_club.reports r left join ica_club.posts p on p.id=r.post
+where not r.resolved order by r.created;</textarea><button class=primary onclick="let t=this.previousElementSibling;t.select();navigator.clipboard.writeText(t.value).then(()=>this.textContent='Copied',()=>this.textContent='Press Ctrl+C')">Copy review query</button><p>Use only after review. Replace the placeholder with the full target UUID. A ban suspends all community access and hides this member’s posts. Set banned to false to reinstate. Core study features remain accessible.</p><textarea readonly rows=9 aria-label="community suspension">update ica_club.members set banned=true where id=&#x27;TARGET_UUID&#x27;;</textarea><button class=primary onclick="let t=this.previousElementSibling;t.select();navigator.clipboard.writeText(t.value).then(()=>this.textContent='Copied',()=>this.textContent='Press Ctrl+C')">Copy community suspension</button><textarea readonly rows=9 aria-label="hide message">update ica_club.posts set hidden=true where id=&#x27;POST_UUID&#x27;;</textarea><button class=primary onclick="let t=this.previousElementSibling;t.select();navigator.clipboard.writeText(t.value).then(()=>this.textContent='Copied',()=>this.textContent='Press Ctrl+C')">Copy hide message</button><textarea readonly rows=9 aria-label="resolve report">update ica_club.reports set resolved=true where target=&#x27;TARGET_UUID&#x27; and reporter=&#x27;REPORTER_UUID&#x27;;</textarea><button class=primary onclick="let t=this.previousElementSibling;t.select();navigator.clipboard.writeText(t.value).then(()=>this.textContent='Copied',()=>this.textContent='Press Ctrl+C')">Copy resolve report</button><h2>4. Before commercial launch</h2><p>Provide a support and appeals channel, a retention and deletion process, moderator coverage and abuse prevention. Review privacy, age checks, access controls, costs and legal requirements. The pilot retains records until removed by an administrator. This setup enables shared community data only. Private schedules and notes stay on device.</p></section></html>
