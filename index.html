@@ -1,1156 +1,1622 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IntellectCA — Distraction-Free CA Lectures</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] }
-        }
-      }
-    };
-  </script>
-  <style>
-    body { font-family: 'Inter', sans-serif; }
-    .line-clamp-2 {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>IntellectCA | Distraction-Free CA Lectures</title>
+
+<style>
+*{
+box-sizing:border-box;
+}
+
+body{
+--bg:#f6f7fc;
+--card:#ffffff;
+--text:#182038;
+--muted:#64748b;
+--border:#e2e8f0;
+--accent:#5944d8;
+--soft:#eeebff;
+margin:0;
+background:var(--bg);
+color:var(--text);
+font-family:Inter,Arial,sans-serif;
+font-size:16px;
+line-height:1.5;
+}
+
+body.dark{
+--bg:#101525;
+--card:#1b2236;
+--text:#f1f5f9;
+--muted:#aab6ce;
+--border:#343e55;
+--accent:#b4a7ff;
+--soft:#342d58;
+}
+
+button,input,textarea{
+font:inherit;
+color:inherit;
+}
+
+button{
+border:0;
+background:transparent;
+cursor:pointer;
+border-radius:10px;
+padding:11px 15px;
+font-weight:600;
+font-size:14px;
+transition:background .2s,transform .2s;
+}
+
+button:hover{
+background:var(--soft);
+color:var(--accent);
+}
+
+button:focus-visible{
+outline:3px solid #9284fa;
+outline-offset:3px;
+}
+
+a{
+color:var(--accent);
+}
+
+header{
+height:75px;
+position:sticky;
+top:0;
+z-index:20;
+display:flex;
+align-items:center;
+gap:14px;
+padding:0 24px;
+background:var(--card);
+border-bottom:1px solid var(--border);
+}
+
+.brand{
+display:flex;
+align-items:center;
+gap:10px;
+padding:0;
+text-align:left;
+}
+
+.logo{
+background:linear-gradient(135deg,#4338ca,#8b5cf6);
+color:white;
+width:43px;
+height:43px;
+border-radius:13px;
+display:grid;
+place-items:center;
+font-size:18px;
+font-weight:800;
+}
+
+.brand strong{
+display:block;
+font-size:21px;
+letter-spacing:-.7px;
+}
+
+.brand small{
+display:block;
+font-size:11px;
+font-weight:400;
+}
+
+small,p{
+color:var(--muted);
+}
+
+#hamburger{
+font-size:25px;
+padding:5px 12px;
+}
+
+#search{
+flex:1;
+max-width:640px;
+margin:auto;
+}
+
+#search input{
+width:100%;
+background:var(--bg);
+border:1px solid var(--border);
+border-radius:24px;
+padding:12px 18px;
+outline:none;
+font-size:14px;
+}
+
+#search input:focus{
+border-color:#7360e9;
+}
+
+.primary{
+background:#5944d8;
+color:#fff;
+}
+
+.primary:hover{
+background:#4430bd;
+color:#fff;
+}
+
+aside{
+position:fixed;
+left:0;
+top:75px;
+bottom:0;
+width:240px;
+background:var(--card);
+border-right:1px solid var(--border);
+padding:20px 13px;
+overflow-y:auto;
+z-index:15;
+}
+
+aside button{
+display:flex;
+width:100%;
+align-items:center;
+gap:12px;
+text-align:left;
+padding:14px 16px;
+margin:4px 0;
+color:var(--muted);
+}
+
+aside button:hover{
+background:var(--soft);
+color:var(--accent);
+}
+
+aside small{
+display:block;
+font-size:11px;
+letter-spacing:1.4px;
+font-weight:700;
+margin:25px 15px 10px;
+}
+
+aside hr{
+border:0;
+border-top:1px solid var(--border);
+margin:22px 0;
+}
+
+main{
+margin-left:240px;
+padding:30px;
+min-height:calc(100vh - 75px);
+}
+
+body.menu aside{
+display:none;
+}
+
+body.menu main{
+margin-left:0;
+}
+
+.hero{
+background:linear-gradient(120deg,#312e81,#161b38 75%);
+color:white;
+padding:42px 35px;
+border-radius:22px;
+margin-bottom:26px;
+}
+
+.hero h1{
+margin:0 0 10px;
+font-size:clamp(28px,4vw,42px);
+letter-spacing:-1.5px;
+}
+
+.hero p{
+color:#d6d9f9;
+margin:8px 0;
+}
+
+.hero button{
+margin-top:20px;
+background:#fff;
+color:#4338ca;
+}
+
+h1{
+font-size:29px;
+letter-spacing:-.7px;
+margin:15px 0 22px;
+}
+
+h2{
+font-size:22px;
+margin:28px 0 17px;
+}
+
+h3{
+font-size:18px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+gap:18px;
+margin-bottom:22px;
+}
+
+.grid:empty{
+display:none;
+}
+
+.card{
+display:flex;
+flex-direction:column;
+align-items:flex-start;
+justify-content:center;
+width:100%;
+min-height:135px;
+padding:24px;
+background:var(--card);
+border:1px solid var(--border);
+border-radius:17px;
+text-align:left;
+box-shadow:0 3px 10px #18203805;
+}
+
+.card:hover{
+transform:translateY(-4px);
+background:var(--card);
+border-color:#9487ef;
+box-shadow:0 9px 24px #5944d81c;
+}
+
+.card b{
+font-size:18px;
+margin-bottom:8px;
+}
+
+.card small{
+font-size:13px;
+font-weight:400;
+}
+
+.courses{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:18px;
+margin-bottom:28px;
+}
+
+.courses .card{
+min-height:156px;
+border-top:4px solid #8b5cf6;
+}
+
+.courses .card:first-child{
+border-top-color:#e9a445;
+}
+
+.courses .card:nth-child(2){
+border-top-color:#508ae6;
+}
+
+.courses .card b{
+font-size:22px;
+}
+
+article{
+border:1px solid var(--border);
+background:var(--card);
+border-radius:17px;
+overflow:hidden;
+padding:16px;
+margin-bottom:14px;
+overflow-wrap:anywhere;
+}
+
+#feed article{
+padding:0;
+margin-bottom:0;
+display:flex;
+flex-direction:column;
+justify-content:space-between;
+transition:transform .2s,box-shadow .2s;
+}
+
+#feed article:hover{
+transform:translateY(-3px);
+box-shadow:0 8px 20px #5944d81a;
+}
+
+.video{
+display:block;
+width:100%;
+padding:0;
+text-align:left;
+border-radius:0;
+overflow:hidden;
+}
+
+.video:hover{
+background:var(--card);
+}
+
+.video img{
+width:100%;
+aspect-ratio:16/9;
+object-fit:cover;
+display:block;
+background:#202643;
+}
+
+.video b{
+display:-webkit-box;
+-webkit-line-clamp:3;
+-webkit-box-orient:vertical;
+overflow:hidden;
+margin:14px 15px 6px;
+font-size:15px;
+line-height:1.45;
+}
+
+.video small{
+display:block;
+margin:8px 15px 12px;
+font-size:13px;
+font-weight:400;
+}
+
+#feed article>button:last-child{
+margin:0 12px 12px;
+background:var(--soft);
+color:var(--accent);
+}
+
+#more{
+padding:12px 0 30px;
+text-align:center;
+color:var(--muted);
+}
+
+#more button{
+background:var(--soft);
+color:var(--accent);
+}
+
+iframe{
+display:block;
+width:100%;
+aspect-ratio:16/9;
+max-height:72dvh;
+margin:15px 0;
+background:#000;
+border:0;
+border-radius:15px;
+}
+
+.tools{
+display:flex;
+align-items:center;
+gap:10px;
+flex-wrap:wrap;
+}
+
+.tools button{
+background:var(--soft);
+color:var(--accent);
+}
+
+textarea{
+width:100%;
+resize:vertical;
+background:var(--card);
+border:1px solid var(--border);
+border-radius:12px;
+padding:16px;
+outline:none;
+}
+
+textarea:focus{
+border-color:#8b5cf6;
+}
+
+dialog{
+background:var(--card);
+color:var(--text);
+border:1px solid var(--border);
+border-radius:20px;
+padding:26px;
+width:min(94%,480px);
+}
+
+dialog::backdrop{
+background:#12152b88;
+}
+
+dialog h2{
+margin-top:0;
+}
+
+dialog label{
+display:block;
+margin:16px 0;
+font-weight:600;
+font-size:14px;
+}
+
+dialog input{
+width:100%;
+padding:12px;
+margin-top:7px;
+border:1px solid var(--border);
+background:var(--bg);
+border-radius:9px;
+font-weight:400;
+}
+
+body.focus,
+body.locked{
+background:#0b1020;
+color:white;
+}
+
+.focus header,
+.focus aside,
+.locked header,
+.locked aside{
+display:none!important;
+}
+
+.focus main,
+.locked main{
+margin:0!important;
+padding:12px;
+min-height:100dvh;
+}
+
+.focus section,
+.locked section{
+display:none;
+}
+
+.focus iframe,
+.locked iframe{
+height:calc(100dvh - 100px);
+max-height:calc(100dvh - 100px);
+margin:10px 0;
+border-radius:8px;
+}
+
+.locked{
+overflow:hidden;
+overscroll-behavior:none;
+}
+
+.locked .tools button:not(#lock){
+display:none;
+}
+
+.locked #lock{
+background:#5944d8;
+color:white;
+}
+
+@media(max-width:900px){
+
+aside{
+display:none;
+width:245px;
+box-shadow:10px 12px 40px #15152b25;
+}
+
+body.menu aside{
+display:block;
+}
+
+main{
+margin-left:0;
+padding:20px;
+}
+
+header{
+padding:0 12px;
+gap:8px;
+}
+
+.brand small{
+display:none;
+}
+
+.courses{
+gap:12px;
+}
+
+.courses .card{
+padding:17px;
+}
+
+.courses .card b{
+font-size:18px;
+}
+
+}
+
+@media(max-width:650px){
+
+header{
+height:116px;
+flex-wrap:wrap;
+padding:8px 10px;
+}
+
+#search{
+order:5;
+flex-basis:100%;
+max-width:none;
+}
+
+aside{
+top:116px;
+}
+
+.brand{
+margin-right:auto;
+}
+
+.brand strong{
+font-size:17px;
+}
+
+.logo{
+width:34px;
+height:34px;
+font-size:15px;
+}
+
+header button{
+padding:8px;
+font-size:13px;
+}
+
+main{
+padding:15px;
+}
+
+.hero{
+padding:25px 20px;
+border-radius:17px;
+}
+
+.hero h1{
+font-size:27px;
+}
+
+.courses{
+grid-template-columns:1fr;
+}
+
+.courses .card{
+min-height:95px;
+}
+
+.grid{
+grid-template-columns:1fr;
+gap:13px;
+}
+
+.card{
+min-height:105px;
+}
+
+h1{
+font-size:24px;
+}
+
+h2{
+font-size:20px;
+}
+
+.tools{
+gap:5px;
+}
+
+.tools button{
+padding:9px;
+font-size:13px;
+}
+
+}
+
+@media(max-width:380px){
+.logo{
+display:none;
+}
+}
+
+</style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm">
-    <div id="toast-inner" class="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border text-sm font-medium bg-slate-900 text-white border-slate-700">
-      <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
-      <span id="toast-msg"></span>
-    </div>
-  </div>
-
-  <!-- Add Custom Faculty Modal -->
-  <div id="faculty-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl p-6 space-y-4">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold flex items-center gap-2">
-            <i data-lucide="user-plus" class="w-5 h-5 text-indigo-600"></i>
-            Add Custom Faculty
-          </h2>
-          <p id="faculty-modal-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
-        </div>
-        <button onclick="closeAddFacultyModal()" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <form onsubmit="addCustomFaculty(event)" class="space-y-3">
-        <div>
-          <label class="text-xs font-semibold block mb-1">Faculty Name</label>
-          <input id="new-fac-name" type="text" required placeholder="e.g. CA Ajay Agarwal" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-indigo-500" />
-        </div>
-        <div>
-          <label class="text-xs font-semibold block mb-1">YouTube @handle or Channel ID</label>
-          <input id="new-fac-handle" type="text" required placeholder="e.g. @BhanwarBorana or UC..." class="w-full px-3 py-2 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-indigo-500 font-mono" />
-        </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
-          Add Faculty &amp; Open Channel
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Top Header -->
-  <header class="sticky top-0 z-40 h-16 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/90 backdrop-blur-md px-3 sm:px-5 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-2.5 shrink-0">
-      <button onclick="toggleSidebar()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 hidden md:flex">
-        <i data-lucide="menu" class="w-5 h-5"></i>
-      </button>
-      <button onclick="goHome()" class="flex items-center gap-2.5 text-left">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-slate-900 flex items-center justify-center text-white font-extrabold text-sm shadow-sm">
-          IC
-        </div>
-        <div class="hidden sm:block">
-          <div class="font-extrabold text-base leading-none tracking-tight">IntellectCA</div>
-          <p class="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Distraction-Free CA Lectures</p>
-        </div>
-      </button>
-    </div>
-
-    <!-- Search Bar -->
-    <div class="flex-1 max-w-xl relative">
-      <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-      <input id="search-input" type="text" oninput="handleSearch(this.value)" placeholder="Search any CA subject, chapter, or faculty..." class="w-full pl-10 pr-4 py-2 rounded-full text-sm border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 outline-none focus:border-indigo-500" />
-    </div>
-
-    <!-- Right Controls -->
-    <div class="flex items-center gap-2 shrink-0">
-      <button id="pro-toggle-btn" onclick="togglePro()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300">
-        <i data-lucide="crown" class="w-3.5 h-3.5"></i>
-        <span class="hidden sm:inline">Free Plan</span>
-      </button>
-      <button onclick="toggleTheme()" class="p-2 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900" aria-label="Toggle Theme">
-        <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
-      </button>
-    </div>
-  </header>
-
-  <!-- Layout Container -->
-  <div class="flex flex-1 min-h-0">
-    <!-- Left Sidebar -->
-    <aside id="sidebar" class="w-60 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto hidden md:block p-3 space-y-1">
-      <button onclick="goHome()" id="nav-home" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold">
-        <i data-lucide="home" class="w-4 h-4"></i> Home
-      </button>
-      <div class="pt-4 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">CA Portals</div>
-      <button onclick="goLevel('foundation')" id="nav-foundation" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold">
-        <span class="flex items-center gap-3"><i data-lucide="layers" class="w-4 h-4"></i> CA Foundation</span>
-        <span class="text-[11px] opacity-70">4P</span>
-      </button>
-      <button onclick="goLevel('inter')" id="nav-inter" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold">
-        <span class="flex items-center gap-3"><i data-lucide="graduation-cap" class="w-4 h-4"></i> CA Inter</span>
-        <span class="text-[11px] opacity-70">6P</span>
-      </button>
-      <button onclick="goLevel('final')" id="nav-final" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold">
-        <span class="flex items-center gap-3"><i data-lucide="award" class="w-4 h-4"></i> CA Final</span>
-        <span class="text-[11px] opacity-70">6P</span>
-      </button>
-      <div class="pt-4 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Explore &amp; Focus</div>
-      <button onclick="goDirectory()" id="nav-directory" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold">
-        <i data-lucide="users" class="w-4 h-4"></i> All Faculties
-      </button>
-      <button onclick="goScheduler()" id="nav-scheduler" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold">
-        <i data-lucide="calendar" class="w-4 h-4"></i> Live Scheduler
-      </button>
-      <button onclick="goPricing()" id="nav-pricing" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold">
-        <i data-lucide="crown" class="w-4 h-4"></i> Pro Plans (₹99)
-      </button>
-
-      <div class="mt-5 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-[11px] leading-relaxed">
-        <p class="font-bold flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 mb-1">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Distraction-Free Mode
-        </p>
-        <p class="text-slate-500 dark:text-slate-400">
-          Zero Shorts, zero clickbait sidebars, and community-voted exam relevance for CA students.
-        </p>
-      </div>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="flex-1 min-w-0 p-4 sm:p-6 pb-20">
-      <!-- Mobile Pills -->
-      <div class="flex md:hidden items-center gap-1.5 overflow-x-auto pb-4">
-        <button onclick="goHome()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">Home</button>
-        <button onclick="goLevel('foundation')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">Foundation</button>
-        <button onclick="goLevel('inter')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">Inter</button>
-        <button onclick="goLevel('final')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">Final</button>
-        <button onclick="goDirectory()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">Faculties</button>
-        <button onclick="goScheduler()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">Live</button>
-        <button onclick="goPricing()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">Pro</button>
-      </div>
-
-      <!-- Dynamic App View Container -->
-      <div id="app-root"></div>
-    </main>
-  </div>
-
-  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-5 text-center text-xs text-slate-500">
-    IntellectCA • Distraction-Free CA Study Platform • Zero Shorts • Zero Distractions
-  </footer>
-
-  <script>
-    // ========================================================
-    // 1. SUPABASE CLIENT INITIALIZATION
-    // ========================================================
-    const SUPABASE_URL = 'https://yeshziuhucvaeupyugdg.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_z_KvjBBWmGemh0l8_Lkdog_PReCWoJB';
-    let supabaseClient = null;
-    try {
-      if (window.supabase) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      }
-    } catch (e) {
-      console.warn('Supabase init warning:', e);
-    }
-
-    // ========================================================
-    // 5. ZERO-COST SUPABASE VIDEO LOADER (NO API KEY NEEDED!)
-    // ========================================================
-    async function loadFacultyVideosFromSupabase(facultyId) {
-      const fac = state.faculties.find(f => f.id === facultyId);
-      if (!fac || !supabaseClient) return;
-      state.realVideos[facultyId] = { items: [], loading: true, error: null, channelTitle: fac.name };
-      render();
-
-      try {
-        const { data, error } = await supabaseClient
-          .from('videos')
-          .select('*')
-          .eq('faculty_id', facultyId)
-          .order('published_at', { ascending: false })
-          .limit(500);
-
-        if (error) throw error;
-        const mapped = (data || []).map(v => {
-          const tLow = (v.title || '').toLowerCase();
-          let category = 'playlist';
-          if (tLow.includes('revision') || tLow.includes('marathon') || tLow.includes('one shot')) category = 'revision';
-          else if (tLow.includes('rtp') || tLow.includes('mtp') || tLow.includes('amendment')) category = 'amendment';
-          return {
-            id: v.id,
-            ytVideoId: v.id,
-            isRealYouTube: true,
-            level: fac.level,
-            subjectId: fac.subjectId,
-            subject: getSubjectName(fac.subjectId),
-            facultyId: fac.id,
-            faculty: fac.name,
-            category,
-            title: v.title,
-            chapter: 'YouTube Lecture',
-            thumbnailUrl: v.thumbnail_url || '',
-            durationLabel: 'HD',
-            durationSec: 3600,
-            likes: 1200,
-            dislikes: 12,
-            relevant: v.relevant_count || 0,
-            irrelevant: v.irrelevant_count || 0
-          };
-        });
-
-        state.realVideos[facultyId] = {
-          items: mapped,
-          loading: false,
-          error: null,
-          channelTitle: fac.name
-        };
-      } catch (err) {
-        state.realVideos[facultyId] = { items: [], loading: false, error: null, channelTitle: fac.name };
-      }
-      render();
-    }
-
-    async function fetchRealYouTube(facultyId, loadMore = false) {
-      return loadFacultyVideosFromSupabase(facultyId);
-    }
-
-    // ========================================================
-    // 2. DATA: LEVELS, SUBJECTS & FACULTIES
-    // ========================================================
-    const LEVELS = [
-      {
-        id: 'foundation',
-        label: 'CA Foundation',
-        papersCount: 4,
-        tagline: 'Papers 1–4 • Core Concepts & Rapid Marathons',
-        gradient: 'from-amber-600 via-orange-700 to-slate-900',
-        badge: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30',
-        subjects: [
-          { id: 'f-acc', code: 'Paper 1', name: 'Accounting', desc: 'Journal, BRS, Inventories, Depreciation, Partnership & Company Accounts' },
-          { id: 'f-law', code: 'Paper 2', name: 'Business Laws', desc: 'Indian Contract Act, SOGA, Partnership, LLP & Companies Act' },
-          { id: 'f-qa', code: 'Paper 3', name: 'Quantitative Aptitude', desc: 'Business Mathematics, Logical Reasoning & Statistics' },
-          { id: 'f-eco', code: 'Paper 4', name: 'Business Economics', desc: 'Microeconomics, Price Determination, National Income & Monetary Policy' }
-        ]
-      },
-      {
-        id: 'inter',
-        label: 'CA Inter',
-        papersCount: 6,
-        tagline: 'Groups I & II • 6 Papers • Exam-Oriented Revisions',
-        gradient: 'from-teal-600 via-cyan-800 to-slate-900',
-        badge: 'bg-teal-500/15 text-teal-700 dark:text-teal-400 border-teal-500/30',
-        subjects: [
-          { id: 'i-aa', code: 'Paper 1', name: 'Advanced Accounting', desc: 'Accounting Standards (AS), Branch, Amalgamation & Cash Flow' },
-          { id: 'i-law', code: 'Paper 2', name: 'Corporate & Other Laws', desc: 'Companies Act 2013, LLP Act, General Clauses Act & FEMA' },
-          { id: 'i-tax', code: 'Paper 3', name: 'Taxation (DT & GST)', desc: 'Income Tax Law (50 Marks) & Goods and Services Tax (50 Marks)' },
-          { id: 'i-cost', code: 'Paper 4', name: 'Cost & Management Accounting', desc: 'Material, Labour, Overheads, ABC, Standard & Marginal Costing' },
-          { id: 'i-aud', code: 'Paper 5', name: 'Auditing & Ethics', desc: 'Standards on Auditing (SA), Risk Assessment & Audit Report' },
-          { id: 'i-fmsm', code: 'Paper 6', name: 'FM & SM', desc: 'Financial Management (50 Marks) & Strategic Management (50 Marks)' }
-        ]
-      },
-      {
-        id: 'final',
-        label: 'CA Final',
-        papersCount: 6,
-        tagline: 'Groups I & II • 6 Papers • Ind AS, Amendments & IBS',
-        gradient: 'from-indigo-700 via-blue-900 to-slate-950',
-        badge: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border-indigo-500/30',
-        subjects: [
-          { id: 'l-fr', code: 'Paper 1', name: 'Financial Reporting (FR)', desc: 'Ind AS 1–116, Business Combinations & Consolidation' },
-          { id: 'l-afm', code: 'Paper 2', name: 'Advanced Financial Management', desc: 'Forex, Derivatives, Portfolio, Mergers & Valuation' },
-          { id: 'l-aud', code: 'Paper 3', name: 'Advanced Auditing', desc: 'SQC 1, SAs, Professional Ethics, Group & Bank Audit' },
-          { id: 'l-dt', code: 'Paper 4', name: 'Direct Tax & Intl. Tax', desc: 'PGBP, Assessments, Transfer Pricing, DTAA & NR Tax' },
-          { id: 'l-idt', code: 'Paper 5', name: 'Indirect Tax (GST & Customs)', desc: 'Supply, ITC, Place of Supply, Customs & FTP' },
-          { id: 'l-ibs', code: 'Paper 6', name: 'Integrated Business Solutions', desc: 'Open-Book Multi-Disciplinary Case Studies' }
-        ]
-      }
-    ];
-
-    const DEFAULT_FACULTIES = [
-      // --- CA FOUNDATION: Accounting ---
-      { id: 'ng-f', level: 'foundation', subjectId: 'f-acc', name: 'CA Nitin Goel', ytHandle: 'CANitinGoel', initials: 'NG', color: 'bg-amber-600', subs: '680K', tagline: 'Concept clarity & ICAI illustration marathons' },
-      { id: 'aa-f', level: 'foundation', subjectId: 'f-acc', name: 'CA Anshul Agrawal', ytHandle: 'CAAnshulAgrawal', initials: 'AA', color: 'bg-orange-600', subs: '740K', tagline: 'Structured journal & final accounts revisions' },
-      { id: 'hm-f', level: 'foundation', subjectId: 'f-acc', name: 'CA Hardik Manchanda', ytHandle: 'CAHardikManchanda', initials: 'HM', color: 'bg-amber-700', subs: '420K', tagline: 'Clean board-work & step-by-step Accounts' },
-      { id: 'pw-fa', level: 'foundation', subjectId: 'f-acc', name: 'CA Wallah by PW', ytHandle: 'CAWallahbyPW', initials: 'PW', color: 'bg-slate-800', subs: '920K', tagline: 'One-shot marathons & RTP practice' },
-
-      // --- CA FOUNDATION: Business Laws ---
-      { id: 'ac-f', level: 'foundation', subjectId: 'f-law', name: 'Arjun Chhabra ACT', ytHandle: 'ArjunChhabraTutorial', initials: 'AC', color: 'bg-orange-700', subs: '510K', tagline: 'Case-law mastery & answer-writing templates' },
-      { id: 'gs-f', level: 'foundation', subjectId: 'f-law', name: 'CA Gurpreet Singh', ytHandle: 'CAGurpreetSingh', initials: 'GS', color: 'bg-yellow-700', subs: '290K', tagline: 'Crisp section memory techniques for Law' },
-      { id: 'ig-f', level: 'foundation', subjectId: 'f-law', name: 'CA Indresh Gandhi', ytHandle: 'CAIndreshGandhi', initials: 'IG', color: 'bg-amber-800', subs: '460K', tagline: 'Story-based Indian Contract Act & SOGA' },
-      { id: 'sg-f', level: 'foundation', subjectId: 'f-law', name: 'CA Shantam Gupta', ytHandle: 'CAShantamGupta', initials: 'SG', color: 'bg-rose-700', subs: '310K', tagline: 'Rapid revisions & LLP / Companies Act' },
-
-      // --- CA FOUNDATION: Quantitative Aptitude ---
-      { id: 'pp-f', level: 'foundation', subjectId: 'f-qa', name: 'CA Pranav Popat', ytHandle: 'CAPranavPopat', initials: 'PP', color: 'bg-rose-600', subs: '390K', tagline: 'Calculator tricks for TVM & Statistics' },
-      { id: 'nk-f', level: 'foundation', subjectId: 'f-qa', name: 'CA Nishant Kumar', ytHandle: 'CANishantKumar', initials: 'NK', color: 'bg-red-700', subs: '330K', tagline: 'Zero-fear Maths & Logical Reasoning' },
-      { id: 'ac2-f', level: 'foundation', subjectId: 'f-qa', name: 'Anurag Chauhan', ytHandle: 'AnuragChauhan', initials: 'AC', color: 'bg-orange-600', subs: '240K', tagline: 'MCQ speed-solving & PYQ sessions' },
-      { id: 'vc-fq', level: 'foundation', subjectId: 'f-qa', name: 'Vishwas CA', ytHandle: 'VishwasCA', initials: 'VC', color: 'bg-slate-700', subs: '275K', tagline: 'Complete Maths, LR & Stats revision' },
-
-      // --- CA FOUNDATION: Business Economics ---
-      { id: 'lk-f', level: 'foundation', subjectId: 'f-eco', name: 'Love Kaushik', ytHandle: 'LoveKaushik', initials: 'LK', color: 'bg-pink-700', subs: '610K', tagline: 'Graphical intuition for Micro & Macro' },
-      { id: 'hj-f', level: 'foundation', subjectId: 'f-eco', name: 'CA Harshad Jaju', ytHandle: 'CAHarshadJaju', initials: 'HJ', color: 'bg-amber-800', subs: '270K', tagline: 'Exam-oriented Economics notes & MCQs' },
-      { id: 'mv-f', level: 'foundation', subjectId: 'f-eco', name: 'CA Mohnish Vora', ytHandle: 'CAMohnishVora', initials: 'MV', color: 'bg-stone-700', subs: '450K', tagline: 'Summary charts & RBI monetary policy' },
-      { id: 'hm-fe', level: 'foundation', subjectId: 'f-eco', name: 'CA Hardik Manchanda', ytHandle: 'CAHardikManchanda', initials: 'HM', color: 'bg-orange-700', subs: '420K', tagline: 'National Income & Keynesian numericals' },
-
-      // --- CA INTER: Advanced Accounting ---
-      { id: 'ak-i', level: 'inter', subjectId: 'i-aa', name: 'CA Aakash Kandoi', ytHandle: 'CAFinalwithAkashKandoi', initials: 'AK', color: 'bg-teal-600', subs: '540K', tagline: 'AS mastery & super-fast revision series' },
-      { id: 'ng-i', level: 'inter', subjectId: 'i-aa', name: 'CA Nitin Goel', ytHandle: 'CANitinGoel', initials: 'NG', color: 'bg-cyan-700', subs: '680K', tagline: 'Amalgamation, Branch & Consolidation' },
-      { id: 'ps-i', level: 'inter', subjectId: 'i-aa', name: 'CA Parveen Sharma', ytHandle: 'CAParveenSharma', initials: 'PS', color: 'bg-slate-800', subs: '520K', tagline: 'Deep conceptual Accounting Standards' },
-      { id: 'pj-i', level: 'inter', subjectId: 'i-aa', name: 'CA Parveen Jindal', ytHandle: 'CAParveenJindal', initials: 'PJ', color: 'bg-teal-800', subs: '390K', tagline: 'ICAI SM problems & exam presentation' },
-      { id: 'jc-i', level: 'inter', subjectId: 'i-aa', name: 'CA Jai Chawla', ytHandle: 'CAJaiChawla', initials: 'JC', color: 'bg-emerald-700', subs: '340K', tagline: 'Rapid AS chart revisions & RTPs' },
-
-      // --- CA INTER: Corporate & Other Laws ---
-      { id: 'ss-i', level: 'inter', subjectId: 'i-law', name: 'CA Shubham Singhal', ytHandle: 'CAShubhamSinghal', initials: 'SS', color: 'bg-emerald-600', subs: '480K', tagline: 'Keyword-driven Companies Act & FEMA' },
-      { id: 'ig-i', level: 'inter', subjectId: 'i-law', name: 'CA Indresh Gandhi', ytHandle: 'CAIndreshGandhi', initials: 'IG', color: 'bg-teal-700', subs: '460K', tagline: 'Section memory tricks & MTP marathons' },
-      { id: 'gs-i', level: 'inter', subjectId: 'i-law', name: 'CA Gurpreet Singh', ytHandle: 'CAGurpreetSingh', initials: 'GS', color: 'bg-cyan-800', subs: '290K', tagline: 'Amendment lectures & case scenarios' },
-      { id: 'sg-i', level: 'inter', subjectId: 'i-law', name: 'CA Shantam Gupta', ytHandle: 'CAShantamGupta', initials: 'SG', color: 'bg-emerald-800', subs: '310K', tagline: 'Line-by-line bare act simplifications' },
-      { id: 'ab-i', level: 'inter', subjectId: 'i-law', name: 'CA Amit Popli', ytHandle: 'CAAmitPopli', initials: 'AP', color: 'bg-slate-700', subs: '260K', tagline: 'Corporate Law quick recaps' },
-
-      // --- CA INTER: Taxation (DT & GST) ---
-      { id: 'bb-i', level: 'inter', subjectId: 'i-tax', name: 'CA Bhanwar Borana', ytHandle: 'BhanwarBorana', initials: 'BB', color: 'bg-cyan-700', subs: '790K', tagline: 'Compact Direct Tax & Finance Act amendments' },
-      { id: 'vb-i', level: 'inter', subjectId: 'i-tax', name: 'CA Vishal Bhattad', ytHandle: 'VishalBhattad', initials: 'VB', color: 'bg-teal-700', subs: '620K', tagline: 'Chart-based GST & ITC revisions' },
-      { id: 'at-i', level: 'inter', subjectId: 'i-tax', name: 'CA Arvind Tuli', ytHandle: 'CAArvindTuli', initials: 'AT', color: 'bg-sky-700', subs: '210K', tagline: 'Total Income & TDS practical problems' },
-      { id: 'js-i', level: 'inter', subjectId: 'i-tax', name: 'CA Jasmeet Singh', ytHandle: 'CAJasmeetSingh', initials: 'JS', color: 'bg-teal-600', subs: '490K', tagline: 'DT & GST one-shot marathons' },
-      { id: 'vc-it', level: 'inter', subjectId: 'i-tax', name: 'CA Vijay Sarda', ytHandle: 'CAVijaySarda', initials: 'VS', color: 'bg-cyan-800', subs: '410K', tagline: 'Exam-focused DT amendments & MCQs' },
-
-      // --- CA INTER: Cost & Management Accounting ---
-      { id: 'vr-i', level: 'inter', subjectId: 'i-cost', name: 'CA Vinod Reddy', ytHandle: 'CAVinodReddy', initials: 'VR', color: 'bg-amber-600', subs: '310K', tagline: 'Tabular templates for Standard & Process Costing' },
-      { id: 'sk2-i', level: 'inter', subjectId: 'i-cost', name: 'CA Sunil Keswani', ytHandle: 'CASunilKeswani', initials: 'SK', color: 'bg-teal-700', subs: '420K', tagline: 'Full Costing marathons & ICAI PYQs' },
-      { id: 'pp-i', level: 'inter', subjectId: 'i-cost', name: 'CA Pranav Popat', ytHandle: 'CAPranavPopat', initials: 'PP', color: 'bg-cyan-700', subs: '390K', tagline: 'Fast-track Costing & ABC revisions' },
-      { id: 'rg-ic', level: 'inter', subjectId: 'i-cost', name: 'CA Rahul Garg', ytHandle: 'CARahulGarg', initials: 'RG', color: 'bg-indigo-600', subs: '360K', tagline: 'Conceptual derivations & budget solving' },
-
-      // --- CA INTER: Auditing & Ethics ---
-      { id: 'sk-i', level: 'inter', subjectId: 'i-aud', name: 'CA Shubham Keswani', ytHandle: 'ShubhamKeswani', initials: 'SK', color: 'bg-sky-700', subs: '430K', tagline: 'SA keywords & memory techniques' },
-      { id: 'na-i', level: 'inter', subjectId: 'i-aud', name: 'CA Neeraj Arora', ytHandle: 'NeerajArora', initials: 'NA', color: 'bg-teal-700', subs: '650K', tagline: 'Practical auditing & ethical scenarios' },
-      { id: 'rj-i', level: 'inter', subjectId: 'i-aud', name: 'CA Rishabh Jain', ytHandle: 'CARishabhJain', initials: 'RJ', color: 'bg-blue-700', subs: '280K', tagline: 'Exam-oriented Audit chapters & RTPs' },
-      { id: 'kg-i', level: 'inter', subjectId: 'i-aud', name: 'CA Kapil Goyal', ytHandle: 'CAKapilGoyal', initials: 'KG', color: 'bg-slate-700', subs: '310K', tagline: 'Audit documentation & SA revisions' },
-
-      // --- CA INTER: FM & SM ---
-      { id: 'rg-i', level: 'inter', subjectId: 'i-fmsm', name: 'CA Rahul Garg', ytHandle: 'CARahulGarg', initials: 'RG', color: 'bg-indigo-600', subs: '360K', tagline: 'Capital Budgeting, WACC & Leverage' },
-      { id: 'kk-i', level: 'inter', subjectId: 'i-fmsm', name: 'CA Kishan Kumar', ytHandle: 'CAKishanKumar', initials: 'KK', color: 'bg-violet-600', subs: '295K', tagline: 'Crisp SM keywords & frameworks' },
-      { id: 'mv-i', level: 'inter', subjectId: 'i-fmsm', name: 'CA Mohnish Vora', ytHandle: 'CAMohnishVora', initials: 'MV', color: 'bg-teal-700', subs: '450K', tagline: 'SM charts & FM ratio shortcuts' },
-      { id: 'sk2-if', level: 'inter', subjectId: 'i-fmsm', name: 'CA Sunil Keswani', ytHandle: 'CASunilKeswani', initials: 'SK', color: 'bg-cyan-700', subs: '420K', tagline: 'Working Capital & Dividend Decisions' },
-
-      // --- CA FINAL: Financial Reporting (FR) ---
-      { id: 'ak-l', level: 'final', subjectId: 'l-fr', name: 'CA Aakash Kandoi', ytHandle: 'CAFinalwithAkashKandoi', initials: 'AK', color: 'bg-blue-700', subs: '540K', tagline: 'Ind AS 115, 116, 109 & Consolidation' },
-      { id: 'aa-l', level: 'final', subjectId: 'l-fr', name: 'CA Ajay Agarwal', ytHandle: 'CAAjayAgarwal', initials: 'AA', color: 'bg-indigo-700', subs: '590K', tagline: 'AIR-1 exam-focused FR revisions' },
-      { id: 'pj-lf', level: 'final', subjectId: 'l-fr', name: 'CA Pratik Jagati', ytHandle: 'CAPratikJagati', initials: 'PJ', color: 'bg-blue-800', subs: '380K', tagline: 'Tricky Ind AS questions & logic' },
-      { id: 'ps-l', level: 'final', subjectId: 'l-fr', name: 'CA Parveen Sharma', ytHandle: 'CAParveenSharma', initials: 'PS', color: 'bg-slate-800', subs: '520K', tagline: 'Complete Ind AS conceptual foundation' },
-      { id: 'sj-l', level: 'final', subjectId: 'l-fr', name: 'CA Sarthak Jain', ytHandle: 'CASarthakJain', initials: 'SJ', color: 'bg-sky-800', subs: '310K', tagline: 'Fast-track FR drone charts & revisions' },
-      { id: 'jc-l', level: 'final', subjectId: 'l-fr', name: 'CA Jai Chawla', ytHandle: 'CAJaiChawla', initials: 'JC', color: 'bg-indigo-800', subs: '340K', tagline: 'Ind AS amendments & RTP marathons' },
-      { id: 'ch-l', level: 'final', subjectId: 'l-fr', name: 'CA Chinmaya Hegde', ytHandle: 'CAChinmayaHegde', initials: 'CH', color: 'bg-blue-600', subs: '195K', tagline: 'Structured Business Combinations' },
-
-      // --- CA FINAL: AFM ---
-      { id: 'aa-la', level: 'final', subjectId: 'l-afm', name: 'CA Ajay Agarwal', ytHandle: 'CAAjayAgarwal', initials: 'AA', color: 'bg-indigo-700', subs: '590K', tagline: 'Forex, Derivatives & Mergers solved fast' },
-      { id: 'pj-l', level: 'final', subjectId: 'l-afm', name: 'CA Pratik Jagati', ytHandle: 'CAPratikJagati', initials: 'PJ', color: 'bg-blue-800', subs: '380K', tagline: 'Intuitive Black-Scholes & Portfolio tricks' },
-      { id: 'pm-l', level: 'final', subjectId: 'l-afm', name: 'CA Pradnya Mundada', ytHandle: 'CAPradnyaMundada', initials: 'PM', color: 'bg-violet-700', subs: '165K', tagline: 'Clean AFM formula & sum walkthroughs' },
-      { id: 'pk-la', level: 'final', subjectId: 'l-afm', name: 'CA Pavan Karmele', ytHandle: 'CAPavanKarmele', initials: 'PK', color: 'bg-slate-700', subs: '210K', tagline: 'Mutual Funds, Valuation & Interest Rate Risk' },
-      { id: 'rc-la', level: 'final', subjectId: 'l-afm', name: 'CA Rohit Chipper', ytHandle: 'CARohitChipper', initials: 'RC', color: 'bg-blue-700', subs: '175K', tagline: 'Exam-day AFM marathon & theory notes' },
-
-      // --- CA FINAL: Advanced Auditing ---
-      { id: 'sk-l', level: 'final', subjectId: 'l-aud', name: 'CA Shubham Keswani', ytHandle: 'ShubhamKeswani', initials: 'SK', color: 'bg-sky-800', subs: '430K', tagline: 'SQC 1, SA 220 & Professional Ethics' },
-      { id: 'pg-l', level: 'final', subjectId: 'l-aud', name: 'CA Pankaj Garg', ytHandle: 'CAPankajGarg', initials: 'PG', color: 'bg-blue-900', subs: '320K', tagline: 'Cracker questions & descriptive answers' },
-      { id: 'al-l', level: 'final', subjectId: 'l-aud', name: 'CA Aarti Lahoti', ytHandle: 'CAAartiLahoti', initials: 'AL', color: 'bg-indigo-700', subs: '290K', tagline: 'Mnemonic-rich SA & CARO revisions' },
-      { id: 'pk-l', level: 'final', subjectId: 'l-aud', name: 'CA Pragnesh Kanabar', ytHandle: 'CAPragneshKanabar', initials: 'PK', color: 'bg-slate-800', subs: '240K', tagline: 'Practical auditing & PE case studies' },
-      { id: 'hs-l', level: 'final', subjectId: 'l-aud', name: 'CA Hemant Somani', ytHandle: 'CAHemantSomani', initials: 'HS', color: 'bg-blue-600', subs: '215K', tagline: 'Group Audit (SA 600) & Bank Audit' },
-      { id: 'ab-l', level: 'final', subjectId: 'l-aud', name: 'CA Abhishek Bansal', ytHandle: 'CAAbhishekBansal', initials: 'AB', color: 'bg-cyan-800', subs: '275K', tagline: 'Rapid audit marathons & RTPs' },
-      { id: 'jd-l', level: 'final', subjectId: 'l-aud', name: 'CA Jyoti Deshwal', ytHandle: 'CAJyotiDeshwal', initials: 'JD', color: 'bg-violet-800', subs: '185K', tagline: 'Clean PE clauses & SA 540/550' },
-
-      // --- CA FINAL: Direct Tax & Intl. Tax ---
-      { id: 'bb-l', level: 'final', subjectId: 'l-dt', name: 'CA Bhanwar Borana', ytHandle: 'BhanwarBorana', initials: 'BB', color: 'bg-slate-800', subs: '790K', tagline: 'Transfer Pricing, DTAA & PGBP Compact' },
-      { id: 'aa-ld', level: 'final', subjectId: 'l-dt', name: 'CA Aarish Khan', ytHandle: 'CAAarishKhan', initials: 'AK', color: 'bg-blue-800', subs: '310K', tagline: 'International Tax & Assessment revisions' },
-      { id: 'at-l', level: 'final', subjectId: 'l-dt', name: 'CA Atul Agarwal', ytHandle: 'CAAtulAgarwal', initials: 'AA', color: 'bg-indigo-800', subs: '420K', tagline: 'AIR-1 DT revision videos & PYQs' },
-      { id: 'sj-ld', level: 'final', subjectId: 'l-dt', name: 'CA Siddharth Agarwal', ytHandle: 'CASiddharthAgarwal', initials: 'SA', color: 'bg-sky-900', subs: '260K', tagline: 'Structured sections & penalty charts' },
-      { id: 'vg-l', level: 'final', subjectId: 'l-dt', name: 'CA Vinod Gupta', ytHandle: 'CAVinodGupta', initials: 'VG', color: 'bg-slate-700', subs: '220K', tagline: 'Deep Finance Act amendment analysis' },
-
-      // --- CA FINAL: Indirect Tax (GST & Customs) ---
-      { id: 'vb-l', level: 'final', subjectId: 'l-idt', name: 'CA Vishal Bhattad', ytHandle: 'VishalBhattad', initials: 'VB', color: 'bg-cyan-800', subs: '620K', tagline: 'GST Place of Supply, ITC & Customs' },
-      { id: 'ks-l', level: 'final', subjectId: 'l-idt', name: 'CA Karan Sheth', ytHandle: 'CAKaranSheth', initials: 'KS', color: 'bg-indigo-800', subs: '190K', tagline: 'Crisp Customs Valuation & Baggage Rules' },
-      { id: 'ak-li', level: 'final', subjectId: 'l-idt', name: 'CA Akshansh Garg', ytHandle: 'CAAkshanshGarg', initials: 'AG', color: 'bg-blue-700', subs: '340K', tagline: 'Rapid IDT amendments & FTP revisions' },
-      { id: 'rj-li', level: 'final', subjectId: 'l-idt', name: 'CA Riddhi Baghmar', ytHandle: 'CARiddhiBaghmar', initials: 'RB', color: 'bg-violet-700', subs: '230K', tagline: 'Smart GST notes & MCQ marathons' },
-      { id: 'yg-l', level: 'final', subjectId: 'l-idt', name: 'CA Yashvant Mangal', ytHandle: 'CAYashvantMangal', initials: 'YM', color: 'bg-slate-800', subs: '360K', tagline: 'Complete IDT master-classes & RTPs' },
-
-      // --- CA FINAL: Integrated Business Solutions (IBS) ---
-      { id: 'rc-l', level: 'final', subjectId: 'l-ibs', name: 'CA Rohit Chipper', ytHandle: 'CARohitChipper', initials: 'RC', color: 'bg-slate-700', subs: '175K', tagline: 'Open-book indexing & case study strategy' },
-      { id: 'sj-li', level: 'final', subjectId: 'l-ibs', name: 'CA Sarthak Jain', ytHandle: 'CASarthakJain', initials: 'SJ', color: 'bg-blue-800', subs: '310K', tagline: 'Cross-subject FR + Audit + Law integration' },
-      { id: 'at-li', level: 'final', subjectId: 'l-ibs', name: 'CA Amit Tated', ytHandle: 'CAAmitTated', initials: 'AT', color: 'bg-indigo-700', subs: '205K', tagline: 'ICAI Case Study Digest walkthroughs' },
-      { id: 'ss-li', level: 'final', subjectId: 'l-ibs', name: 'CA Shubham Singhal', ytHandle: 'CAShubhamSinghal', initials: 'SS', color: 'bg-sky-800', subs: '480K', tagline: 'Corporate Law & IBS strategic answers' }
-    ];
-
-    const TEMPLATES = [
-      { type: 'revision', suffix: 'Complete One-Shot Revision | New Scheme', chapter: 'Full Revision', durLabel: '1:30:00', durSec: 5400, rel: 98 },
-      { type: 'marathon', suffix: 'Super Marathon — High-Weightage PYQs', chapter: 'Marathon', durLabel: '3:00:00', durSec: 10800, rel: 96 },
-      { type: 'playlist', suffix: 'Lecture 1: Core Concepts & Illustrations', chapter: 'Ch. 1–2', durLabel: '1:10:00', durSec: 4200, rel: 97 },
-      { type: 'amendment', suffix: 'RTP, MTP & Latest Amendments', chapter: 'Amendments', durLabel: '1:00:00', durSec: 3600, rel: 95 }
-    ];
-
-    const GRADS = {
-      foundation: ['from-amber-700 via-slate-800 to-slate-900', 'from-orange-800 via-slate-800 to-slate-900'],
-      inter: ['from-teal-700 via-slate-800 to-slate-900', 'from-cyan-800 via-slate-800 to-slate-900'],
-      final: ['from-indigo-800 via-slate-800 to-slate-950', 'from-blue-800 via-slate-800 to-slate-950']
-    };
-
-    const IRRELEVANT_TAGS = ['Drama/Controversy', 'Outdated Syllabus', 'Clickbait', 'Off-topic'];
-
-    // ========================================================
-    // 3. APP STATE
-    // ========================================================
-    const state = {
-      view: 'home', // home | level | subject | faculty | directory | scheduler | pricing | player
-      levelId: 'inter',
-      subjectId: null,
-      facultyId: null,
-      facultyTab: 'all',
-      search: '',
-      isPro: false,
-      darkMode: false,
-      apiKey: localStorage.getItem('intellectca_yt_key') || '',
-      faculties: [...DEFAULT_FACULTIES],
-      realVideos: {}, // { [facultyId]: { items: [], nextPageToken, loading, error, channelTitle } }
-      selectedVideo: null,
-      isSimulatedLive: false,
-      strictMode: false,
-      isPlaying: false,
-      currentTime: 0,
-      playbackSpeed: 1,
-      playerTab: 'comments',
-      votes: {},
-      comments: {
-        'ak-l-v1': [
-          { author: 'Siddharth (CA Final)', text: 'The Ind AS 115 five-step summary at @14:20 cleared all my doubts!', time: '2h ago' }
-        ],
-        'bb-i-v1': [
-          { author: 'Rohan (CA Inter)', text: 'Sec 43B(h) MSME timeline explained super cleanly at @22:45.', time: '4h ago' }
-        ]
-      },
-      notes: {},
-      schedules: [
-        { id: 's1', level: 'inter', videoId: 'bb-i-v1', title: 'Taxation (DT & GST): Complete One-Shot Revision', faculty: 'CA Bhanwar Borana', date: '2027-01-01', time: '07:00', strict: true },
-        { id: 's2', level: 'final', videoId: 'ak-l-v1', title: 'Financial Reporting (FR): Complete One-Shot Revision', faculty: 'CA Aakash Kandoi', date: '2027-01-02', time: '06:30', strict: true }
-      ]
-    };
-
-    let playTimer = null;
-
-    function getSubjectName(subjectId) {
-      for (const l of LEVELS) {
-        const s = l.subjects.find(x => x.id === subjectId);
-        if (s) return s.name;
-      }
-      return 'CA Subject';
-    }
-
-    function getDemoVideos() {
-      const list = [];
-      state.faculties.forEach((fac, fi) => {
-        const subj = getSubjectName(fac.subjectId);
-        const grads = GRADS[fac.level] || GRADS.inter;
-        TEMPLATES.forEach((tpl, ti) => {
-          list.push({
-            id: `${fac.id}-v${ti + 1}`,
-            level: fac.level,
-            subjectId: fac.subjectId,
-            subject: subj,
-            facultyId: fac.id,
-            faculty: fac.name,
-            category: tpl.type,
-            title: `${subj}: ${tpl.suffix}`,
-            chapter: tpl.chapter,
-            durationLabel: tpl.durLabel,
-            durationSec: tpl.durSec,
-            gradient: grads[(fi + ti) % grads.length],
-            likes: 2400 + ((fi * 173 + ti * 319) % 4500),
-            dislikes: 15 + ((fi * 11 + ti * 7) % 40),
-            relevant: 1200 + ((fi * 127 + ti * 211) % 2100),
-            irrelevant: 28 + ((fi * 7 + ti * 5) % 40),
-            isRealYouTube: false
-          });
-        });
-      });
-      return list;
-    }
-
-    function showToast(msg, type = 'info') {
-      const box = document.getElementById('toast');
-      const inner = document.getElementById('toast-inner');
-      const txt = document.getElementById('toast-msg');
-      txt.textContent = msg;
-      inner.className = 'flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border text-sm font-medium ' + (
-        type === 'success' ? 'bg-emerald-700 text-white border-emerald-600' :
-        type === 'warning' ? 'bg-amber-600 text-white border-amber-500' :
-        'bg-slate-900 text-white border-slate-700'
-      );
-      box.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
-    }
-
-    function formatTime(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      const h = Math.floor(s / 3600);
-      const m = Math.floor((s % 3600) / 60);
-      const r = s % 60;
-      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-    }
-
-    // ========================================================
-    // 4. HEADER & MODAL CONTROLS
-    // ========================================================
-    function toggleTheme() {
-      state.darkMode = !state.darkMode;
-      document.documentElement.classList.toggle('dark', state.darkMode);
-      const icon = document.getElementById('theme-icon');
-      icon.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
-      lucide.createIcons();
-    }
-
-    function toggleSidebar() {
-      document.getElementById('sidebar').classList.toggle('hidden');
-    }
-
-    function togglePro() {
-      state.isPro = !state.isPro;
-      const btn = document.getElementById('pro-toggle-btn');
-      if (state.isPro) {
-        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-400';
-        btn.innerHTML = '<i data-lucide="crown" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Pro Active</span>';
-        showToast('Pro Active unlocked for demo!', 'success');
-      } else {
-        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300';
-        btn.innerHTML = '<i data-lucide="crown" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Free Plan</span>';
-        showToast('Switched to Free Plan.', 'info');
-      }
-      lucide.createIcons();
-      render();
-    }
-
-    function updateApiButton() {
-      // Removed: students read directly from Supabase cache at ₹0 cost.
-    }
-
-    function openApiModal() {}
-    function closeApiModal() {}
-    function saveApiKey(e) { if (e) e.preventDefault(); }
-    function clearApiKey() {}
-
-    function openAddFacultyModal() {
-      const subj = getSubjectName(state.subjectId);
-      document.getElementById('faculty-modal-sub').textContent = `Adding under ${subj}`;
-      document.getElementById('faculty-modal').classList.remove('hidden');
-    }
-    function closeAddFacultyModal() { document.getElementById('faculty-modal').classList.add('hidden'); }
-    function addCustomFaculty(e) {
-      e.preventDefault();
-      const name = document.getElementById('new-fac-name').value.trim();
-      const handle = document.getElementById('new-fac-handle').value.trim();
-      if (!name || !handle) return;
-      const id = 'custom-' + Date.now();
-      const initials = name.split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'CA';
-      state.faculties.push({
-        id,
-        level: state.levelId,
-        subjectId: state.subjectId,
-        name,
-        ytHandle: handle.replace(/^@/, ''),
-        initials,
-        color: 'bg-indigo-600',
-        subs: 'Live YT',
-        tagline: `Custom faculty (${handle})`
-      });
-      document.getElementById('new-fac-name').value = '';
-      document.getElementById('new-fac-handle').value = '';
-      closeAddFacultyModal();
-      showToast(`Added ${name}!`, 'success');
-      goFaculty(id);
-    }
-
-    // ========================================================
-    // 5. ZERO-COST SUPABASE VIDEO CACHE FETCH
-    //    (Students NEVER call YouTube API directly — 0 quota!)
-    // ========================================================
-    async function fetchRealYouTube(facultyId) {
-      const fac = state.faculties.find(f => f.id === facultyId);
-      if (!fac || !supabaseClient) return;
-      const existing = state.realVideos[facultyId] || { items: [] };
-      state.realVideos[facultyId] = { ...existing, loading: true, error: null };
-      render();
-
-      try {
-        const { data, error } = await supabaseClient
-          .from('videos')
-          .select('*')
-          .eq('faculty_id', facultyId)
-          .order('published_at', { ascending: false });
-
-        if (error) throw error;
-
-        if (data && data.length > 0) {
-          const mapped = data.map(row => {
-            const tLow = (row.title || '').toLowerCase();
-            let category = 'playlist';
-            if (tLow.includes('revision') || tLow.includes('marathon') || tLow.includes('one shot')) category = 'revision';
-            else if (tLow.includes('rtp') || tLow.includes('mtp') || tLow.includes('amendment')) category = 'amendment';
-            return {
-              id: row.id,
-              ytVideoId: row.id,
-              isRealYouTube: true,
-              level: fac.level,
-              subjectId: fac.subjectId,
-              subject: getSubjectName(fac.subjectId),
-              facultyId: fac.id,
-              faculty: fac.name,
-              category,
-              title: row.title,
-              chapter: 'Synced Lecture',
-              thumbnailUrl: row.thumbnail_url || '',
-              durationLabel: 'HD',
-              durationSec: 3600,
-              likes: 1200,
-              dislikes: 12,
-              relevant: row.relevant_count || 480,
-              irrelevant: row.irrelevant_count || 14
-            };
-          });
-          state.realVideos[facultyId] = { items: mapped, loading: false, error: null, channelTitle: fac.name };
-        } else {
-          state.realVideos[facultyId] = { items: [], loading: false, error: null, channelTitle: fac.name };
-        }
-      } catch (err) {
-        state.realVideos[facultyId] = { ...existing, loading: false, error: err.message };
-      }
-      render();
-    }
-
-    // ========================================================
-    // 6. NAVIGATION
-    // ========================================================
-    function stopPlayback() {
-      state.isPlaying = false;
-      clearInterval(playTimer);
-    }
-
-    function goHome() { stopPlayback(); state.selectedVideo = null; state.view = 'home'; state.search = ''; document.getElementById('search-input').value = ''; render(); }
-    function goLevel(id) { stopPlayback(); state.selectedVideo = null; state.levelId = id; state.subjectId = null; state.facultyId = null; state.view = 'level'; render(); }
-    function goSubject(lvlId, subId) { stopPlayback(); state.selectedVideo = null; state.levelId = lvlId; state.subjectId = subId; state.facultyId = null; state.view = 'subject'; render(); }
-    function goFaculty(facId) {
-      stopPlayback();
-      const f = state.faculties.find(x => x.id === facId);
-      if (!f) return;
-      state.selectedVideo = null;
-      state.levelId = f.level;
-      state.subjectId = f.subjectId;
-      state.facultyId = f.id;
-      state.facultyTab = 'all';
-      state.view = 'faculty';
-      render();
-      if (!state.realVideos[f.id]) fetchRealYouTube(f.id);
-    }
-    function goDirectory() { stopPlayback(); state.selectedVideo = null; state.view = 'directory'; render(); }
-    function goScheduler() { stopPlayback(); state.selectedVideo = null; state.view = 'scheduler'; render(); }
-    function goPricing() { stopPlayback(); state.selectedVideo = null; state.view = 'pricing'; render(); }
-    function handleSearch(val) {
-      state.search = val;
-      if (val.trim() && state.view !== 'home' && state.view !== 'player') state.view = 'home';
-      render();
-    }
-
-    async function openVideo(video, isLive = false, strict = false) {
-      stopPlayback();
-      state.selectedVideo = video;
-      state.isSimulatedLive = isLive;
-      state.strictMode = strict;
-      state.currentTime = isLive ? 620 : 0;
-      state.playbackSpeed = 1;
-      state.playerTab = 'comments';
-      state.view = 'player';
-      if (!video.isRealYouTube) {
-        state.isPlaying = true;
-        playTimer = setInterval(() => {
-          if (!state.isPlaying || !state.selectedVideo) return;
-          state.currentTime = Math.min(state.selectedVideo.durationSec, state.currentTime + (state.isSimulatedLive ? 1 : state.playbackSpeed));
-          const lbl = document.getElementById('player-time-lbl');
-          const rng = document.getElementById('player-scrubber');
-          if (lbl) lbl.textContent = formatTime(state.currentTime);
-          if (rng) rng.value = Math.floor(state.currentTime);
-        }, 1000);
-      }
-      render();
-
-      // Load saved comments from Supabase for this video
-      if (supabaseClient) {
-        try {
-          const { data } = await supabaseClient.from('comments').select('*').eq('video_id', video.id).order('created_at', { ascending: false });
-          if (data && data.length) {
-            state.comments[video.id] = data.map(c => ({ author: c.author_name, text: c.text, time: 'Saved' }));
-            render();
-          }
-        } catch (e) {}
-      }
-    }
-
-    function togglePlay() {
-      state.isPlaying = !state.isPlaying;
-      render();
-    }
-
-    function seekTo(sec) {
-      if (state.isSimulatedLive && state.strictMode) {
-        return showToast('Seek bar is locked in Strict Focus Mode.', 'warning');
-      }
-      state.currentTime = Number(sec);
-      const lbl = document.getElementById('player-time-lbl');
-      const rng = document.getElementById('player-scrubber');
-      if (lbl) lbl.textContent = formatTime(state.currentTime);
-      if (rng) rng.value = Math.floor(state.currentTime);
-    }
-
-    function vote(videoId, type) {
-      const v = state.votes[videoId] || {};
-      if (type === 'like') v.like = !v.like, v.dislike = v.like ? false : v.dislike;
-      if (type === 'dislike') v.dislike = !v.dislike, v.like = v.dislike ? false : v.like;
-      if (type === 'relevant') { v.relevant = !v.relevant; v.irrelevant = v.relevant ? false : v.irrelevant; showToast('Marked Exam-Relevant!', 'success'); }
-      if (type === 'irrelevant') { v.irrelevant = !v.irrelevant; v.relevant = v.irrelevant ? false : v.relevant; }
-      state.votes[videoId] = v;
-      render();
-    }
-
-    async function postComment(e) {
-      e.preventDefault();
-      const inp = document.getElementById('comment-input');
-      const txt = inp.value.trim();
-      if (!txt || !state.selectedVideo) return;
-      const vid = state.selectedVideo.id;
-      const item = { author: 'You (CA Student)', text: txt, time: 'Just now' };
-      state.comments[vid] = [item, ...(state.comments[vid] || [])];
-      inp.value = '';
-      render();
-
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from('comments').insert([{ video_id: vid, author_name: item.author, text: item.text }]);
-        } catch (err) {}
-      }
-    }
-
-    function postNote(e) {
-      e.preventDefault();
-      const inp = document.getElementById('note-input');
-      const txt = inp.value.trim();
-      if (!txt || !state.selectedVideo) return;
-      const vid = state.selectedVideo.id;
-      state.notes[vid] = [{ timeSec: Math.floor(state.currentTime), text: txt }, ...(state.notes[vid] || [])];
-      inp.value = '';
-      render();
-    }
-
-    function addSchedule(e) {
-      e.preventDefault();
-      const lvl = document.getElementById('sch-level').value;
-      const dt = document.getElementById('sch-date').value;
-      const tm = document.getElementById('sch-time').value;
-      const st = document.getElementById('sch-strict').checked;
-      const v = getDemoVideos().find(x => x.level === lvl) || getDemoVideos()[0];
-      state.schedules.unshift({ id: 'sch-' + Date.now(), level: lvl, videoId: v.id, title: v.title, faculty: v.faculty, date: dt, time: tm, strict: st });
-      showToast(`Scheduled "${v.faculty}" for ${dt} at ${tm}.`, 'success');
-      render();
-    }
-
-    function joinLive(schId) {
-      if (!state.isPro) {
-        showToast('Simulated Live Scheduler is a Pro feature. Click "Pro Active" or view Plans!', 'warning');
-        return goPricing();
-      }
-      const sch = state.schedules.find(x => x.id === schId);
-      const vid = getDemoVideos().find(x => x.id === sch?.videoId) || getDemoVideos()[0];
-      openVideo(vid, true, sch?.strict ?? true);
-    }
-
-    // ========================================================
-    // 7. RENDER HELPERS
-    // ========================================================
-    function videoCardHtml(v) {
-      const uv = state.votes[v.id] || {};
-      const rel = v.relevant + (uv.relevant ? 1 : 0);
-      const irr = v.irrelevant + (uv.irrelevant ? 1 : 0);
-      const pct = Math.round((rel / Math.max(1, rel + irr)) * 100);
-      const safeData = encodeURIComponent(JSON.stringify(v));
-      return `
-        <article onclick="openVideo(JSON.parse(decodeURIComponent('${safeData}')))" class="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden cursor-pointer hover:shadow-lg hover:-translate-y-0.5 transition">
-          ${v.thumbnailUrl
-            ? `<div class="relative aspect-video bg-slate-900 overflow-hidden">
-                 <img src="${v.thumbnailUrl}" alt="${v.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />
-                 <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-600/90 text-white">${pct}%</span>
-                 <span class="absolute bottom-2 right-2 font-mono text-[10px] font-semibold bg-black/80 text-white px-1.5 py-0.5 rounded">LIVE YT</span>
-               </div>`
-            : `<div class="relative aspect-video bg-gradient-to-br ${v.gradient} p-3 flex flex-col justify-between">
-                 <div class="flex items-start justify-between">
-                   <span class="px-2 py-0.5 rounded-md bg-black/55 text-white text-[10px] font-semibold uppercase">${v.level} • ${v.chapter}</span>
-                   <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/90 text-white">${pct}%</span>
-                 </div>
-                 <div class="flex items-end justify-between">
-                   <span class="text-[10px] text-white/90 bg-black/45 px-2 py-0.5 rounded truncate max-w-[68%]">${v.faculty}</span>
-                   <span class="font-mono text-[11px] font-semibold bg-black/80 text-white px-1.5 py-0.5 rounded">${v.durationLabel}</span>
-                 </div>
-               </div>`
-          }
-          <div class="p-3.5 space-y-1.5">
-            <h3 class="font-bold text-sm leading-snug line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">${v.title}</h3>
-            <div class="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
-              <button onclick="event.stopPropagation(); goFaculty('${v.facultyId}')" class="hover:text-indigo-600 font-medium truncate">${v.faculty}</button>
-              <span class="shrink-0">${v.isRealYouTube ? 'YouTube' : 'HD'}</span>
-            </div>
-          </div>
-        </article>`;
-    }
-
-    function updateNavHighlights() {
-      const ids = ['home', 'foundation', 'inter', 'final', 'directory', 'scheduler', 'pricing'];
-      ids.forEach(id => {
-        const el = document.getElementById('nav-' + id);
-        if (!el) return;
-        const active = (state.view === id) || ((state.view === 'level' || state.view === 'subject' || state.view === 'faculty') && state.levelId === id);
-        el.className = 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold ' + (
-          active ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900'
-        );
-      });
-    }
-
-    function render() {
-      updateNavHighlights();
-      const root = document.getElementById('app-root');
-      const allVids = getDemoVideos();
-
-      if (state.view === 'player' && state.selectedVideo) {
-        const v = state.selectedVideo;
-        const uv = state.votes[v.id] || {};
-        const rel = v.relevant + (uv.relevant ? 1 : 0);
-        const irr = v.irrelevant + (uv.irrelevant ? 1 : 0);
-        const pct = Math.round((rel / Math.max(1, rel + irr)) * 100);
-        const comments = state.comments[v.id] || [];
-        const notes = state.notes[v.id] || [];
-
-        root.innerHTML = `
-          <div class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <button onclick="goHome()" class="flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
-              </button>
-              <div class="flex items-center gap-2">
-                ${state.isSimulatedLive ? '<span class="px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white">● LIVE (SIMULATED)</span>' : ''}
-                ${state.isSimulatedLive && state.strictMode ? '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 border border-amber-500/30">Seek Locked</span>' : ''}
-              </div>
-            </div>
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div class="lg:col-span-2 space-y-4">
-                <div class="rounded-2xl overflow-hidden shadow-xl border border-slate-800 bg-slate-950">
-                  ${v.isRealYouTube && v.ytVideoId
-                    ? `<div class="aspect-video"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${v.ytVideoId}?rel=0&modestbranding=1" allowfullscreen></iframe></div>`
-                    : `<div class="relative aspect-video bg-gradient-to-br ${v.gradient} flex flex-col items-center justify-center p-6 text-center text-white">
-                         <button onclick="togglePlay()" class="w-16 h-16 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 flex items-center justify-center">
-                           <i data-lucide="${state.isPlaying ? 'pause' : 'play'}" class="w-8 h-8"></i>
-                         </button>
-                         <p class="mt-4 font-bold text-base max-w-lg">${v.title}</p>
-                         <p class="text-xs text-slate-300 mt-1">${v.faculty} • Zero Shorts • Zero Distractions</p>
-                       </div>
-                       <div class="bg-slate-900 text-slate-200 px-4 py-3 flex items-center gap-3">
-                         <span id="player-time-lbl" class="font-mono text-xs w-14">${formatTime(state.currentTime)}</span>
-                         <input id="player-scrubber" type="range" min="0" max="${v.durationSec}" value="${Math.floor(state.currentTime)}" oninput="seekTo(this.value)" ${state.isSimulatedLive && state.strictMode ? 'disabled' : ''} class="flex-1 h-1.5 accent-indigo-500" />
-                         <span class="font-mono text-xs w-14 text-right">${v.durationLabel}</span>
-                       </div>`
-                  }
-                </div>
-
-                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-                  <div>
-                    <h1 class="text-lg sm:text-xl font-bold">${v.title}</h1>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">${v.faculty} • ${v.subject}</p>
-                  </div>
-                  <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
-                    <div class="flex items-center gap-2">
-                      <button onclick="vote('${v.id}','like')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${uv.like ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800'}">👍 ${v.likes + (uv.like ? 1 : 0)}</button>
-                      <button onclick="vote('${v.id}','dislike')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${uv.dislike ? 'bg-slate-700 text-white border-slate-700' : 'border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800'}">👎 ${v.dislikes + (uv.dislike ? 1 : 0)}</button>
-                    </div>
-                    <div class="flex items-center gap-2">
-                      <button onclick="vote('${v.id}','relevant')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${uv.relevant ? 'bg-emerald-600 text-white border-emerald-600' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'}">✓ Relevant (${rel})</button>
-                      <button onclick="vote('${v.id}','irrelevant')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${uv.irrelevant ? 'bg-red-600 text-white border-red-600' : 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'}">✕ Irrelevant (${irr})</button>
-                    </div>
-                  </div>
-                  <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 space-y-1.5">
-                    <div class="flex justify-between text-xs font-semibold">
-                      <span>Community Relevance Meter</span>
-                      <span class="text-emerald-600 dark:text-emerald-400">${pct}% Relevant</span>
-                    </div>
-                    <div class="w-full h-2 rounded-full bg-slate-300 dark:bg-slate-700 overflow-hidden">
-                      <div class="h-full bg-emerald-500" style="width:${pct}%"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Side Panel -->
-              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col h-[520px]">
-                <div class="flex border-b border-slate-200 dark:border-slate-800">
-                  <button onclick="state.playerTab='comments'; render()" class="flex-1 py-3 text-sm font-semibold border-b-2 ${state.playerTab === 'comments' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'}">Comments (${comments.length})</button>
-                  <button onclick="state.playerTab='notes'; render()" class="flex-1 py-3 text-sm font-semibold border-b-2 ${state.playerTab === 'notes' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'}">My Notes (${notes.length})</button>
-                </div>
-                ${state.playerTab === 'comments'
-                  ? `<div class="flex-1 overflow-y-auto p-4 space-y-2.5">
-                       ${comments.length ? comments.map(c => `<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm"><div class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${c.author} <span class="text-slate-400 font-normal">• ${c.time}</span></div><p class="mt-1">${c.text}</p></div>`).join('') : '<p class="text-xs text-slate-500 text-center py-8">Post the first exam-focused tip (saved to Supabase!).</p>'}
-                     </div>
-                     <form onsubmit="postComment(event)" class="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
-                       <input id="comment-input" type="text" placeholder="Write a doubt or @12:40 tip..." class="w-full px-3 py-2 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-indigo-500" />
-                       <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Post Comment</button>
-                     </form>`
-                  : `<div class="flex-1 overflow-y-auto p-4 space-y-2.5">
-                       ${notes.length ? notes.map(n => `<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm"><button onclick="seekTo(${n.timeSec})" class="font-mono text-xs font-bold text-indigo-600">@${formatTime(n.timeSec)}</button><p class="mt-1">${n.text}</p></div>`).join('') : '<p class="text-xs text-slate-500 text-center py-8">Save private timestamped notes here.</p>'}
-                     </div>
-                     <form onsubmit="postNote(event)" class="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
-                       <input id="note-input" type="text" placeholder="Save note at current time..." class="w-full px-3 py-2 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-indigo-500" />
-                       <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Save Note</button>
-                     </form>`
-                }
-              </div>
-            </div>
-          </div>`;
-      } else if (state.view === 'home') {
-        const q = state.search.trim().toLowerCase();
-        const feed = allVids.filter(v => !q || `${v.title} ${v.faculty} ${v.subject} ${v.level}`.toLowerCase().includes(q)).slice(0, 16);
-        root.innerHTML = `
-          <div class="space-y-8">
-            <section class="rounded-3xl bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-950 text-white p-7 sm:p-10 shadow-xl">
-              <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-indigo-100 text-xs font-semibold mb-3">Built for CA Foundation, Inter &amp; Final</span>
-              <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight max-w-2xl">Study CA lectures without getting pulled into YouTube Shorts.</h1>
-              <p class="text-slate-300 mt-2.5 max-w-xl text-sm sm:text-base">Every subject, trusted faculties, community exam relevance voting, and Simulated Live revision mode.</p>
-            </section>
-
-            <section class="space-y-4">
-              <h2 class="text-xl font-bold">Select Your Portal</h2>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                ${LEVELS.map(l => `
-                  <button onclick="goLevel('${l.id}')" class="text-left p-6 rounded-2xl bg-gradient-to-br ${l.gradient} text-white shadow-lg hover:scale-[1.01] transition flex flex-col justify-between min-h-[150px]">
-                    <span class="inline-block w-fit px-2.5 py-1 rounded-full bg-white/20 text-xs font-bold">${l.papersCount} Papers</span>
-                    <div class="mt-4">
-                      <h3 class="text-xl font-extrabold">${l.label}</h3>
-                      <p class="text-xs text-white/80 mt-1">${l.tagline}</p>
-                    </div>
-                  </button>`).join('')}
-              </div>
-            </section>
-
-            <section class="space-y-4">
-              <div class="flex items-center justify-between">
-                <h2 class="text-lg font-bold">${q ? `Search results for "${state.search}"` : 'Browse All CA Lectures'}</h2>
-                <span class="text-xs text-slate-500">${allVids.length} synced lectures</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-                ${feed.map(videoCardHtml).join('')}
-              </div>
-            </section>
-          </div>`;
-      } else if (state.view === 'level') {
-        const lvl = LEVELS.find(l => l.id === state.levelId);
-        root.innerHTML = `
-          <div class="space-y-6">
-            ${realState?.error ? `<div class="rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-xs text-red-700 dark:text-red-300 font-semibold">${realState.error}</div>` : ''}
-            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-wrap items-center justify-between gap-4">
-              <div class="flex items-center gap-4">
-                <div class="w-16 h-16 rounded-2xl ${f.color} text-white font-extrabold text-2xl flex items-center justify-center">${f.initials}</div>
-                <div>
-                  <h1 class="text-xl sm:text-2xl font-extrabold">${realState?.channelTitle || f.name}</h1>
-                  <p class="text-sm text-slate-500 dark:text-slate-400">${getSubjectName(f.subjectId)} • ${f.subs} subs • ${base.length} lectures</p>
-                </div>
-              </div>
-              <button onclick="loadFacultyVideosFromSupabase('${f.id}')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">${realState?.loading ? 'Loading...' : 'Refresh Lectures'}</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              ${lvl.subjects.map(s => {
-                const fc = state.faculties.filter(f => f.subjectId === s.id).length;
-                return `
-                  <button onclick="goSubject('${lvl.id}','${s.id}')" class="text-left p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-500 hover:shadow-lg transition flex flex-col justify-between">
-                    <div>
-                      <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${lvl.badge}">${s.code}</span>
-                      <h2 class="text-lg font-bold mt-2">${s.name}</h2>
-                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${s.desc}</p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                      <span>${fc} Faculties</span>
-                      <span>View →</span>
-                    </div>
-                  </button>`;
-              }).join('')}
-            </div>
-          </div>`;
-      } else if (state.view === 'subject') {
-        const lvl = LEVELS.find(l => l.id === state.levelId);
-        const subj = lvl.subjects.find(s => s.id === state.subjectId);
-        const facs = state.faculties.filter(f => f.subjectId === subj.id);
-        root.innerHTML = `
-          <div class="space-y-6">
-            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${lvl.badge}">${lvl.label} • ${subj.code}</span>
-                <h1 class="text-xl sm:text-2xl font-extrabold mt-2">${subj.name} — All Faculties</h1>
-              </div>
-              <div class="flex items-center gap-2">
-                <button onclick="openAddFacultyModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">+ Add Custom Faculty</button>
-                <button onclick="goLevel('${lvl.id}')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">← Subjects</button>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              ${facs.map(f => `
-                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-4">
-                  <div class="flex items-start gap-3.5">
-                    <div class="w-12 h-12 rounded-2xl ${f.color} text-white font-extrabold flex items-center justify-center shrink-0">${f.initials}</div>
-                    <div>
-                      <h3 class="font-bold text-sm">${f.name}</h3>
-                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${f.tagline}</p>
-                      <p class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1">${f.subs} subs</p>
-                    </div>
-                  </div>
-                  <button onclick="goFaculty('${f.id}')" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">View All Videos →</button>
-                </div>`).join('')}
-            </div>
-          </div>`;
-      } else if (state.view === 'faculty') {
-        const f = state.faculties.find(x => x.id === state.facultyId);
-        const realState = state.realVideos[f.id];
-        const base = realState?.items?.length ? realState.items : allVids.filter(v => v.facultyId === f.id);
-        const filtered = state.facultyTab === 'all' ? base : base.filter(v => state.facultyTab === 'revision' ? (v.category === 'revision' || v.category === 'marathon') : v.category === state.facultyTab);
-
-        root.innerHTML = `
-          <div class="space-y-6">
-            ${realState?.error ? `<div class="rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-xs text-red-700 dark:text-red-300 font-semibold">${realState.error}</div>` : ''}
-            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-wrap items-center justify-between gap-4">
-              <div class="flex items-center gap-4">
-                <div class="w-16 h-16 rounded-2xl ${f.color} text-white font-extrabold text-2xl flex items-center justify-center">${f.initials}</div>
-                <div>
-                  <h1 class="text-xl sm:text-2xl font-extrabold">${realState?.channelTitle || f.name}</h1>
-                  <p class="text-sm text-slate-500 dark:text-slate-400">${getSubjectName(f.subjectId)} • ${f.subs} subs • ${realState?.items?.length ? `${realState.items.length} real videos synced` : 'Zero-cost Supabase cache'}</p>
-                </div>
-              </div>
-              <button onclick="fetchRealYouTube('${f.id}')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">${realState?.loading ? 'Refreshing...' : 'Refresh Videos'}</button>
-            </div>
-            <div class="flex gap-2 border-b border-slate-200 dark:border-slate-800 overflow-x-auto">
-              ${['all','revision','playlist','amendment'].map(t => `<button onclick="state.facultyTab='${t}'; render()" class="px-4 py-3 text-sm font-semibold border-b-2 capitalize ${state.facultyTab === t ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'}">${t}</button>`).join('')}
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              ${filtered.map(videoCardHtml).join('')}
-            </div>
-          </div>`;
-      } else if (state.view === 'directory') {
-        root.innerHTML = `
-          <div class="space-y-6">
-            <h1 class="text-2xl font-extrabold">All CA Fraternity Faculties (${state.faculties.length})</h1>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              ${state.faculties.map(f => `
-                <button onclick="goFaculty('${f.id}')" class="text-left rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex items-center gap-3 hover:border-indigo-500 transition">
-                  <div class="w-10 h-10 rounded-xl ${f.color} text-white font-bold text-xs flex items-center justify-center shrink-0">${f.initials}</div>
-                  <div class="min-w-0">
-                    <div class="font-bold text-sm truncate">${f.name}</div>
-                    <div class="text-[11px] text-slate-500 truncate">${f.level.toUpperCase()} • ${getSubjectName(f.subjectId)}</div>
-                  </div>
-                </button>`).join('')}
-            </div>
-          </div>`;
-      } else if (state.view === 'scheduler') {
-        root.innerHTML = `
-          <div class="space-y-6">
-            <div class="rounded-2xl p-6 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold">Pro Feature • ₹99/mo</span>
-                <h1 class="text-2xl font-extrabold mt-2">Simulated Live Revision Scheduler</h1>
-                <p class="text-sm text-slate-300 mt-1">Attend revision lectures like live classes with seek-lock focus mode.</p>
-              </div>
-              ${!state.isPro ? `<button onclick="togglePro()" class="px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm">Unlock Pro (Demo)</button>` : ''}
-            </div>
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <form onsubmit="addSchedule(event)" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 h-fit">
-                <h2 class="font-bold text-base">Schedule Slot</h2>
-                <select id="sch-level" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
-                  <option value="foundation">CA Foundation</option>
-                  <option value="inter">CA Inter</option>
-                  <option value="final">CA Final</option>
-                </select>
-                <div class="grid grid-cols-2 gap-3">
-                  <input id="sch-date" type="date" value="2027-01-02" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-                  <input id="sch-time" type="time" value="07:30" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-                </div>
-                <label class="flex items-center gap-2 text-xs font-semibold">
-                  <input id="sch-strict" type="checkbox" checked class="accent-indigo-600" /> Strict Focus Mode (Seek Lock)
-                </label>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Add to Schedule</button>
-              </form>
-              <div class="lg:col-span-2 space-y-3">
-                ${state.schedules.map(s => `
-                  <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600">${s.level} • ${s.date} ${s.time}</span>
-                      <h3 class="font-bold text-sm mt-1">${s.title}</h3>
-                      <p class="text-xs text-slate-500">${s.faculty}</p>
-                    </div>
-                    <button onclick="joinLive('${s.id}')" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">● Join Live</button>
-                  </div>`).join('')}
-              </div>
-            </div>
-          </div>`;
-      } else if (state.view === 'pricing') {
-        root.innerHTML = `
-          <div class="space-y-8 max-w-5xl mx-auto">
-            <div class="text-center space-y-2">
-              <h1 class="text-2xl sm:text-3xl font-extrabold">Student-Friendly Pricing</h1>
-              <p class="text-sm text-slate-500">You never pay for YouTube videos. Subscriptions fund the Simulated Live scheduler &amp; distraction-free tools.</p>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between">
-                <div><h2 class="font-bold text-lg">Free Tier</h2><div class="text-3xl font-extrabold mt-2">₹0 <span class="text-sm font-normal text-slate-500">/ forever</span></div><p class="text-xs text-slate-500 mt-3">All 3 CA portals, all subjects, faculties, Relevant voting &amp; timestamped notes.</p></div>
-                <button onclick="goHome()" class="mt-6 w-full py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">Current Free Plan</button>
-              </div>
-              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between">
-                <div><h2 class="font-bold text-lg">Pro Monthly</h2><div class="text-3xl font-extrabold mt-2">₹99 <span class="text-sm font-normal text-slate-500">/ month</span></div><p class="text-xs text-slate-500 mt-3">Unlimited Simulated Live schedules &amp; Strict Focus Mode seek-bar lock.</p></div>
-                <button onclick="togglePro()" class="mt-6 w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">${state.isPro ? 'Pro Active' : 'Start Pro Monthly'}</button>
-              </div>
-              <div class="rounded-2xl border-2 border-indigo-600 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between shadow-lg">
-                <div><span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase">Save ₹94</span><h2 class="font-bold text-lg mt-2">Pro Half-Yearly</h2><div class="text-3xl font-extrabold mt-2">₹500 <span class="text-sm font-normal text-slate-500">/ 6 months</span></div><p class="text-xs text-slate-500 mt-3">Full May / Nov attempt coverage &amp; priority live study rooms.</p></div>
-                <button onclick="togglePro()" class="mt-6 w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">${state.isPro ? 'Pro Active' : 'Choose 6-Month Plan'}</button>
-              </div>
-            </div>
-          </div>`;
-      }
-
-      lucide.createIcons();
-    }
-
-    // Boot App
-    render();
-  </script>
+
+<body>
+
+<header>
+
+<button
+id="hamburger"
+aria-label="Toggle sidebar"
+onclick="document.body.classList.toggle('menu')">
+☰
+</button>
+
+<button class="brand" onclick="go()">
+<span class="logo">IC</span>
+<span>
+<strong>IntellectCA</strong>
+<small>Distraction-Free CA Lectures</small>
+</span>
+</button>
+
+<form id="search">
+<input
+id="q"
+aria-label="Search lectures"
+placeholder="Search faculty, subject or lecture...">
+</form>
+
+<button
+aria-label="Toggle dark mode"
+onclick="changeTheme()">
+◐
+</button>
+
+<button class="primary" onclick="add()">
++ Lecture
+</button>
+
+</header>
+
+<aside>
+
+<button onclick="go()">Home</button>
+
+<small>CA PORTALS</small>
+
+<button onclick="go('level',0)">
+CA Foundation
+</button>
+
+<button onclick="go('level',1)">
+CA Inter
+</button>
+
+<button onclick="go('level',2)">
+CA Final
+</button>
+
+<hr>
+
+<small>EXPLORE</small>
+
+<button onclick="go('directory')">
+All Faculties
+</button>
+
+<button onclick="go('plans')">
+Live Scheduler
+</button>
+
+<button onclick="add()">
+Add YouTube Lecture
+</button>
+
+<button onclick="go('notes')">
+My Notes
+</button>
+
+<hr>
+
+<button onclick="changeTheme()">
+Light / Dark Mode
+</button>
+
+</aside>
+
+<main></main>
+
+<dialog>
+
+<form id="form">
+
+<h2>Schedule a lecture</h2>
+
+<label>
+YouTube video link
+<input
+id="url"
+type="url"
+placeholder="https://youtu.be/..."
+required>
+</label>
+
+<label>
+Lecture name
+<input
+id="title"
+placeholder="Example: Ind AS 115 Revision"
+maxlength="250">
+</label>
+
+<label>
+Start date and time
+<input id="when" type="datetime-local">
+</label>
+
+<p>Times follow your device's local time.</p>
+
+<button
+type="button"
+onclick="document.querySelector('dialog').close()">
+Cancel
+</button>
+
+<button
+type="submit"
+id="now"
+formnovalidate>
+Watch now
+</button>
+
+<button class="primary" type="submit">
+Schedule
+</button>
+
+</form>
+
+</dialog>
+
+<script>
+
+// INTELLECTCA COURSE DIRECTORY
+
+const levels = [
+'CA Foundation',
+'CA Inter',
+'CA Final'
+];
+
+const papers = `Accounting|Nitin Goel,Anshul Agrawal,Hardik Manchanda,Wallah by PW
+Business Laws|Arjun Chhabra ACT,Gurpreet Singh,Indresh Gandhi,Shantam Gupta
+Quantitative Aptitude|Pranav Popat,Nishant Kumar,Anurag Chauhan,Vishwas CA
+Business Economics|Love Kaushik,Harshad Jaju,Mohnish Vora,Hardik Manchanda
+Advanced Accounting|Aakash Kandoi,Nitin Goel,Parveen Sharma,Parveen Jindal,Jai Chawla
+Corporate & Other Laws|Shubham Singhal,Indresh Gandhi,Gurpreet Singh,Shantam Gupta,Amit Popli
+Taxation (DT & GST)|Bhanwar Borana,Vishal Bhattad,Arvind Tuli,Jasmeet Singh,Vijay Sarda
+Cost & Management Accounting|Vinod Reddy,Sunil Keswani,Pranav Popat,Rahul Garg
+Auditing & Ethics|Shubham Keswani,Neeraj Arora,Rishabh Jain,Kapil Goyal
+FM & SM|Rahul Garg,Kishan Kumar,Mohnish Vora,Sunil Keswani
+Financial Reporting (FR)|Aakash Kandoi,Ajay Agarwal,Pratik Jagati,Parveen Sharma,Sarthak Jain,Jai Chawla,Chinmaya Hegde
+Advanced Financial Management|Ajay Agarwal,Pratik Jagati,Pradnya Mundada,Pavan Karmele,Rohit Chipper
+Advanced Auditing|Shubham Keswani,Pankaj Garg,Aarti Lahoti,Pragnesh Kanabar,Hemant Somani,Abhishek Bansal,Jyoti Deshwal
+Direct Tax & Intl. Tax|Bhanwar Borana,Aarish Khan,Atul Agarwal,Siddharth Agarwal,Vinod Gupta
+Indirect Tax (GST & Customs)|Vishal Bhattad,Karan Sheth,Akshansh Garg,Riddhi Baghmar,Yashvant Mangal
+Integrated Business Solutions|Rohit Chipper,Sarthak Jain,Amit Tated,Shubham Singhal`
+.split('\n').map((s,i)=>{
+
+ const [title,list]=s.split('|');
+
+ return {
+ title,
+ level:i<4?0:i<10?1:2,
+ names:list.split(',')
+ };
+
+});
+
+const names=[
+ ...new Set(papers.flatMap(p=>p.names))
+].sort();
+
+function handle(n){
+
+ const a=n.replaceAll(' ','');
+
+ return ({
+ AakashKandoi:'CAFinalwithAkashKandoi',
+ ArjunChhabraACT:'ArjunChhabraTutorial'
+ })[a] ||
+
+ ([
+ 'AnuragChauhan',
+ 'VishwasCA',
+ 'LoveKaushik',
+ 'BhanwarBorana',
+ 'VishalBhattad',
+ 'ShubhamKeswani',
+ 'NeerajArora'
+ ].includes(a)?a:'CA'+a);
+
+}
+
+// COMMON HELPERS
+
+const $=s=>document.querySelector(s);
+
+const root=$('main');
+
+const body=document.body;
+
+const esc=s=>String(s)
+.replaceAll('&','&amp;')
+.replaceAll('<','&lt;')
+.replaceAll('>','&gt;')
+.replaceAll('"','&quot;');
+
+const button=(label,fn)=>
+`<button onclick="${fn}">${label}</button>`;
+
+const card=(title,sub,fn)=>
+`<button class="card" onclick="${fn}">
+<b>${esc(title)}</b>
+<small>${esc(sub)}</small>
+</button>`;
+
+const grid=a=>
+'<div class="grid">'+a.join('')+'</div>';
+
+const courses=()=>
+'<div class="courses">'+
+levels.map((l,i)=>
+card(
+l,
+i?'6 papers':'4 papers',
+"go('level',"+i+")"
+)
+).join('')+'</div>';
+
+let page;
+let index;
+let version=0;
+let term='';
+let videos=[];
+let current;
+let back=[];
+
+const directory=list=>grid(
+ list.map(n=>card(
+ n,
+ '@'+handle(n),
+ "go('faculty',"+names.indexOf(n)+")"
+ ))
+);
+
+function reset(){
+
+ body.classList.remove(
+ 'focus','locked','menu'
+ );
+
+ scrollTo(0,0);
+
+ version++;
+}
+
+// PAGE NAVIGATION
+
+function go(view='home',i=0){
+
+ reset();
+
+ page=view;
+ index=i;
+
+ const p=papers[i];
+ const n=names[i];
+
+ videos=[];
+
+ if(view==='level'){
+
+ root.innerHTML=
+ button('Home','go()')+
+ '<h1>'+levels[i]+'</h1>'+
+ grid(papers.map((s,k)=>
+ s.level===i?
+ card(
+ s.title,
+ s.names.length+' faculty',
+ "go('paper',"+k+")"
+ ):''
+ ));
+
+ }
+
+ else if(view==='paper'){
+
+ root.innerHTML=
+ button(
+ levels[p.level],
+ "go('level',"+p.level+")"
+ )+
+ '<h1>'+esc(p.title)+'</h1>'+
+ '<p>Choose your faculty</p>'+
+ directory(p.names);
+
+ }
+
+ else if(view==='directory'){
+
+ root.innerHTML=
+ '<h1>All Faculties</h1>'+
+ '<p>'+names.length+
+ ' faculty and channel listings</p>'+
+ directory(names);
+
+ }
+
+ else if(view==='plans'){
+
+ showPlans();
+
+ }
+
+ else if(view==='notes'){
+
+ showNotes();
+
+ }
+
+ else{
+
+ let top='';
+
+ if(view==='home'){
+
+ top=`
+ <div class="hero">
+ <h1>Your CA study desk</h1>
+ <p>Learn at your pace. Study with focus.</p>
+ <p>Schedule recorded lectures as live classes.</p>
+ <button onclick="add()">Schedule a lecture</button>
+ </div>
+ <h2>Choose your CA level</h2>
+ `+courses();
+
+ }
+
+ if(view==='faculty'){
+
+ top=
+ button('All Faculties',"go('directory')")+
+ '<h1>'+esc(n)+'</h1>'+
+ '<p>@'+esc(handle(n))+
+ ' · Channel uploads may cover multiple papers.</p>'+
+ button('Refresh videos',"go('faculty',"+i+")");
+
+ }
+
+ if(view==='search'){
+
+ const match=s=>
+ s.toLowerCase().includes(term.toLowerCase());
+
+ top=
+ '<h1>Results for '+esc(term)+'</h1>'+
+ grid(papers.map((s,k)=>
+ match(s.title)?
+ card(
+ s.title,
+ levels[s.level],
+ "go('paper',"+k+")"
+ ):''
+ ))+
+ directory(names.filter(match));
+
+ }
+
+ root.innerHTML=
+ top+
+ '<h2>Video library</h2>'+
+ '<div class="grid" id="feed"></div>'+
+ '<div id="more"></div>';
+
+ load();
+
+ }
+
+}
+
+// REAL SUPABASE VIDEO LOADER
+
+async function load(){
+
+ const v=version;
+
+ const q=new URLSearchParams({
+ select:'id,title,channel,published_at',
+ order:'published_at.desc,id.asc,channel.asc',
+ limit:25,
+ offset:videos.length
+ });
+
+ if(page==='faculty'){
+
+ q.set('channel','eq.'+handle(names[index]));
+
+ }
+
+ if(page==='search'){
+
+ q.set(
+ 'title',
+ 'ilike.*'+term.replace(/[%_*\\]/g,' ')+'*'
+ );
+
+ }
+
+ $('#more').textContent='Loading videos…';
+
+ try{
+
+ const r=await fetch(
+ 'https://yeshziuhucvaeupyugdg.supabase.co/rest/v1/ica_lectures?'+q,
+ {
+ headers:{
+ apikey:'sb_publishable_z_KvjBBWmGemh0l8_Lkdog_PReCWoJB'
+ },
+ signal:AbortSignal.timeout(15000)
+ }
+ );
+
+ if(!r.ok){
+ throw Error('Unable to load videos');
+ }
+
+ const rows=await r.json();
+
+ if(v!==version)return;
+
+ for(const x of rows.slice(0,24)){
+
+ const k=videos.push(x)-1;
+
+ if(!/^[\w-]{11}$/.test(x.id))continue;
+
+ $('#feed').insertAdjacentHTML(
+ 'beforeend',
+ `<article>
+
+ <button
+ class="video"
+ onclick="play(videos[${k}])">
+
+ <img
+ loading="lazy"
+ alt=""
+ src="https://i.ytimg.com/vi/${x.id}/mqdefault.jpg">
+
+ <b>${esc(x.title)}</b>
+
+ <small>
+ @${esc(x.channel)} ·
+ ${new Date(x.published_at).toLocaleDateString('en-IN')}
+ </small>
+
+ </button>
+
+ ${button(
+ 'Schedule lecture',
+ 'add(videos['+k+'])'
+ )}
+
+ </article>`
+ );
+
+ }
+
+ $('#more').innerHTML=
+ rows.length>24?
+ button('Load more videos','load()'):
+ videos.length?'':
+ 'No matching videos yet. Try another faculty or add a YouTube link.';
+
+ }catch(error){
+
+ if(v===version){
+
+ $('#more').innerHTML=
+ 'Could not load videos. '+
+ button('Retry','load()');
+
+ }
+
+ }
+
+}
+
+// LOCAL STORAGE
+
+function read(k){
+
+ try{
+
+ return localStorage.getItem('ica:'+k)||'';
+
+ }catch{
+
+ return '';
+
+ }
+
+}
+
+function save(k,v){
+
+ try{
+
+ localStorage.setItem('ica:'+k,v);
+
+ return true;
+
+ }catch{
+
+ return false;
+
+ }
+
+}
+
+function changeTheme(){
+
+ body.classList.toggle('dark');
+
+ save(
+ 'theme',
+ body.classList.contains('dark')?'dark':'light'
+ );
+
+}
+
+if(read('theme')==='dark'){
+ body.classList.add('dark');
+}
+
+// LIVE SCHEDULER
+
+let plans=JSON.parse(read('plans')||'[]');
+
+function showPlans(){
+
+ root.innerHTML=
+ '<h1>My Live Schedule</h1>'+
+ '<p>Saved in this browser using your local time.</p>'+
+ '<p>Join late to start at the elapsed time, or replay from the beginning.</p>'+
+ button('Add lecture','add()')+
+
+ (plans.map((x,k)=>`
+
+ <article>
+
+ <b>${esc(x.title)}</b>
+
+ <p>
+ ${new Date(x.start).toLocaleString('en-IN')}
+ </p>
+
+ ${
+ Date.now()>=x.start?
+
+ button(
+ 'Join recording',
+ 'play(plans['+k+'],true)'
+ )+
+
+ button(
+ 'Replay from start',
+ 'play(plans['+k+'])'
+ ):
+
+ 'Opens at scheduled time'
+ }
+
+ ${button('Remove','removeClass('+k+')')}
+
+ </article>
+
+ `).join('')||
+
+ '<p>No scheduled classes yet.</p>');
+
+}
+
+function removeClass(k){
+
+ if(!confirm('Remove this class?'))return;
+
+ plans.splice(k,1);
+
+ if(!save('plans',JSON.stringify(plans))){
+
+ alert('Storage unavailable');
+
+ }
+
+ showPlans();
+
+}
+
+function add(x){
+
+ $('#url').value=
+ x?'https://youtu.be/'+x.id:'';
+
+ $('#title').value=x?.title||'';
+
+ const d=new Date(Date.now()+600000);
+
+ $('#when').value=
+ new Date(
+ +d-d.getTimezoneOffset()*60000
+ ).toISOString().slice(0,16);
+
+ $('dialog').showModal();
+
+}
+
+function videoID(s){
+
+ try{
+
+ const u=new URL(s);
+
+ const h=u.hostname.replace(
+ /^(www|m|music)\./,''
+ );
+
+ const [,a,b]=u.pathname.split('/');
+
+ if(!['https:','http:'].includes(u.protocol)){
+ return;
+ }
+
+ if(h==='youtu.be')return a;
+
+ if([
+ 'youtube.com',
+ 'youtube-nocookie.com'
+ ].includes(h)){
+
+ return a==='watch'?
+ u.searchParams.get('v'):
+ ['embed','live','shorts'].includes(a)?
+ b:null;
+
+ }
+
+ }catch{}
+
+}
+
+$('#form').onsubmit=e=>{
+
+ e.preventDefault();
+
+ const id=videoID($('#url').value.trim());
+
+ if(!/^[\w-]{11}$/.test(id)){
+
+ alert('Please paste a valid YouTube video link.');
+
+ return;
+
+ }
+
+ const title=
+ $('#title').value.trim()||'YouTube lecture';
+
+ if(e.submitter?.id==='now'){
+
+ $('dialog').close();
+
+ play({id,title});
+
+ return;
+
+ }
+
+ const start=Date.parse($('#when').value);
+
+ if(!(start>Date.now())){
+
+ alert('Please choose a future date and time.');
+
+ return;
+
+ }
+
+ if(
+ page==='player'&&
+ !confirm('Save schedule and leave this video?')
+ )return;
+
+ plans.push({id,title,start});
+
+ plans.sort((a,b)=>a.start-b.start);
+
+ if(!save('plans',JSON.stringify(plans))){
+
+ alert('Schedule saved for this tab only.');
+
+ }
+
+ $('dialog').close();
+
+ go('plans');
+
+};
+
+// YOUTUBE PLAYER
+
+function play(x,late=false){
+
+ if(!x||!/^[\w-]{11}$/.test(x.id))return;
+
+ if(page!=='player'){
+ back=[page,index];
+ }
+
+ reset();
+
+ current=x;
+
+ page='player';
+
+ const sec=late?
+ Math.max(
+ 0,
+ Math.floor((Date.now()-x.start)/1000)
+ ):0;
+
+ root.innerHTML=`
+
+ <div class="tools">
+
+ <button onclick="go(...back)">
+ Back
+ </button>
+
+ <button
+ id="focus"
+ onclick="toggleMode('focus')">
+ Focus mode
+ </button>
+
+ <button
+ id="lock"
+ onclick="toggleMode('locked')">
+ Lecture lock
+ </button>
+
+ </div>
+
+ <iframe
+ title="YouTube lecture player"
+ src="https://www.youtube.com/embed/${x.id}?start=${sec}&autoplay=1&rel=0"
+ allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+ allowfullscreen
+ referrerpolicy="strict-origin-when-cross-origin">
+ </iframe>
+
+ <section>
+
+ <h2>${esc(x.title)}</h2>
+
+ ${
+ late?
+ '<p>Scheduled recording · Joined '+
+ Math.floor(sec/60)+' minutes after start.</p>':
+ ''
+ }
+
+ ${button('Schedule','add(current)')}
+
+ ${button('Restart','play(current)')}
+
+ <a
+ href="https://youtu.be/${x.id}"
+ target="_blank"
+ rel="noopener">
+ Open on YouTube
+ </a>
+
+ <h3>Study notes</h3>
+
+ <textarea
+ rows="6"
+ aria-label="Study notes"
+ placeholder="Write your concepts, doubts and revision points here...">
+ </textarea>
+
+ <small id="status">
+ Notes are saved in this browser.
+ </small>
+
+ </section>
+ `;
+
+ const box=$('textarea');
+
+ box.value=read(x.id);
+
+ box.oninput=()=>{
+
+ const success=save(x.id,box.value);
+
+ const existing=JSON.parse(
+ read('noteIndex')||'[]'
+ );
+
+ const updated=[
+ {id:x.id,title:x.title},
+ ...existing.filter(v=>v.id!==x.id)
+ ];
+
+ const indexed=save(
+ 'noteIndex',
+ JSON.stringify(updated)
+ );
+
+ $('#status').textContent=
+ success&&indexed?
+ 'Notes saved successfully':
+ 'Could not save notes';
+
+ };
+
+}
+
+// MY NOTES
+
+function showNotes(){
+
+ const entries=JSON.parse(
+ read('noteIndex')||'[]'
+ );
+
+ const available=entries.filter(
+ x=>read(x.id)
+ );
+
+ root.innerHTML=
+ '<h1>My Study Notes</h1>'+
+ '<p>Stored privately in this browser profile.</p>'+
+
+ (available.map(x=>`
+
+ <article>
+
+ <b>${esc(x.title)}</b>
+
+ <p style="white-space:pre-wrap">
+ ${esc(read(x.id))}
+ </p>
+
+ ${
+ /^[\w-]{11}$/.test(x.id)?
+ button(
+ 'Open lecture',
+ "openNote('"+x.id+"')"
+ ):''
+ }
+
+ </article>
+
+ `).join('')||
+
+ '<p>Your saved study notes will appear here.</p>');
+
+}
+
+function openNote(id){
+
+ const entries=JSON.parse(
+ read('noteIndex')||'[]'
+ );
+
+ const x=entries.find(v=>v.id===id);
+
+ if(x)play(x);
+
+}
+
+// FOCUS AND LECTURE LOCK
+
+function toggleMode(m){
+
+ const on=body.classList.toggle(m);
+
+ if(m==='focus'){
+
+ $('#focus').textContent=
+ on?'Exit focus':'Focus mode';
+
+ }else{
+
+ $('#lock').textContent=
+ on?'Unlock lecture':'Lecture lock';
+
+ }
+
+ scrollTo(0,0);
+
+}
+
+document.addEventListener('keydown',e=>{
+
+ if(e.key==='Escape'){
+
+ if(body.classList.contains('locked')){
+
+ toggleMode('locked');
+
+ }else if(body.classList.contains('focus')){
+
+ toggleMode('focus');
+
+ }
+
+ }
+
+});
+
+// SEARCH
+
+$('#search').onsubmit=e=>{
+
+ e.preventDefault();
+
+ term=$('#q').value.trim();
+
+ go(term?'search':'home');
+
+};
+
+// AUTOMATIC SCHEDULE AVAILABILITY
+
+let last=Date.now();
+
+setInterval(()=>{
+
+ const t=Date.now();
+
+ if(
+ page==='plans'&&
+ plans.some(x=>x.start>last&&x.start<=t)
+ ){
+
+ showPlans();
+
+ }
+
+ last=t;
+
+},1000);
+
+// START INTELLECTCA
+
+go();
+
+</script>
+
 </body>
 </html>
