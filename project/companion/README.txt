@@ -1,0 +1,5 @@
+IntellectCA Study Companion • desktop Chrome 120+ • private test
+Extract this ZIP to a folder. Review the five source files. Open chrome://extensions in Chrome. Turn on Developer mode, click Load unpacked and select the folder containing manifest.json. Open the puzzle icon and select IntellectCA Study Companion.
+Test with Instagram and 1 minute. Open a new tab and visit Instagram, then use Stop blocking now and refresh. Disable or remove the extension at chrome://extensions at any time.
+This extension uses local storage, alarms and network blocking rules. It saves the active domains and times locally. It does not collect history or send the block list anywhere. Only new top-level visits are filtered. The adult list is limited. Apps and other browsers are unaffected.
+The optional one-time alarm opens your chosen schedule page separately. Set it a few minutes early. Keep Chrome running and the device awake. It does not copy your timetable or login or guarantee playback. Use Private preview until the new site is deployed on Vercel.

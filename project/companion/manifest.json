@@ -1,0 +1,10 @@
+{
+ "manifest_version":3,
+ "name":"IntellectCA Study Companion",
+ "description":"Choose a timed block list and set a one-time alarm to open your IntellectCA schedule.",
+ "version":"0.1.1",
+ "minimum_chrome_version":"120",
+ "permissions":["alarms","storage","declarativeNetRequest"],
+ "background":{"service_worker":"worker.js"},
+ "action":{"default_popup":"popup.html"}
+}
