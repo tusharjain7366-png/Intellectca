@@ -14,15 +14,15 @@ function agree(){
  else go(page)
 }
 function privacy(){
- main.innerHTML=`<h1>Privacy & terms</h1><p>IntellectCA · Private testing for adults · 1 January 2027</p>
+ main.innerHTML=`<h1>Privacy & terms</h1><p>IntellectCA · Adult beta · 1 January 2027</p>
  <section class=panel><h2>How this preview works</h2>
  <p>This independent study aid is for adult testers aged 18 or older. It has no affiliation with ICAI, YouTube or the listed teachers. Check current syllabus coverage and channel identity yourself. Creators retain rights to their content. No exam result is guaranteed.</p>
  <p>This preview has no checkout, paid subscription, auto-renewal, advertising of our own or tracking pixels. The proposed Pro price is illustrative. You can use the planner and timer without enabling YouTube.</p>
  <h2>Your data</h2>
- <p>Optional adult community features store aliases, profiles, messages, invitations, blocks and reports in Supabase. Group posts are visible to members. Administrators can review messages. Never post sensitive data. Clearing browser data does not erase community records.</p><p>Optional adult community features store aliases, profiles, messages, invitations, blocks and reports in Supabase. Group posts are visible to members. Administrators can review messages. Never post sensitive data. Clearing browser data does not erase community records.</p><p>Signing in sends your email and one-time code to Supabase Auth. Your login session lasts in this tab until expiry or sign-out. Clearing study data does not delete your Supabase account. Schedules, video IDs, notes, tasks and timer history stay in this browser profile until you remove them or clear site data. Other people using this profile can access them. Avoid entering sensitive information. Device backups and calendar exports are under your control. Hosting providers may process access logs and IP addresses.</p>
+ <p>Optional adult community features store aliases, profiles, messages, invitations, blocks and reports in Supabase. Group posts are visible to members. Administrators can review messages. Never post sensitive data. Clearing browser data does not erase community records.</p><p>Signing in sends your email and one-time code to Supabase Auth. Your login session lasts in this tab until expiry or sign-out. Clearing study data does not delete your Supabase account. Schedules, video IDs, notes, tasks and timer history stay in this browser profile until you remove them or clear site data. Other people using this profile can access them. Avoid entering sensitive information. Device backups and calendar exports are under your control. Hosting providers may process access logs and IP addresses.</p>
  ${disclosure}
  <p>Your choice lasts until reload or withdrawal. Withdrawing stops future YouTube loads here. It cannot undo data already processed by Google. We do not request Google account access. Use <a href="https://security.google.com/settings/security/permissions" target="_blank" rel="noopener">Google account permissions</a> to review app access. You can also read <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase privacy terms</a>.</p>
- <p>For privacy, copyright or channel corrections, contact the project owner through the private invitation. Public support and grievance details are pending.</p>
+ <p>For privacy, copyright or channel corrections, use the <a href="https://github.com/tusharjain7366-png/Intellectca/issues" target=_blank rel=noopener>public project tracker</a> for non-sensitive feedback only. Do not post personal information. Private support is pending.</p>
  <div class=row>${btn('Withdraw YouTube consent','allowed=false;go("home")'.replace('"home"',"'home'"))}${btn('Clear study data','erase()')}</div></section>`
 }
 function erase(){
@@ -84,7 +84,7 @@ function tick(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&clock?.strict&&clock.end)pauseResume(true)})
 setInterval(tick,1000)
 function offer(){
- main.innerHTML=`<h1>Choose how you study</h1><p>Private preview · All tools are open to try. No card, payment or renewal.</p>
+ main.innerHTML=`<h1>Choose how you study</h1><p>Beta · All tools are open to try. No card, payment or renewal.</p>
  <div class=split><div class=panel><h2>Free</h2><span class=price>₹0</span><ul><li>Free embedded YouTube lectures</li><li>Recurring classes and lecture lock</li><li>Local notes and focus timer</li></ul>${btn('Browse courses',"go('home')")}</div>
  <div class="panel featured"><span class=pill>Pro · Proposed price</span><h2>Exam planner</h2><span class=price>₹99</span> / month
  <ul><li>Build a plan around articleship hours</li><li>Reschedule missed study blocks</li><li>Review topics after 1, 3, 7 and 15 days</li><li>Export calendar reminders</li></ul>
@@ -176,4 +176,4 @@ function calendar(){
  a.href=URL.createObjectURL(new Blob([lines.join('\r\n')+'\r\n'],{type:'text/calendar'}))
  a.download='IntellectCA.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-go(location.hash==='#classes'?'plans':'home')
+go(({'#classes':'plans','#groups':'rooms','#partners':'partners','#kandoi':'ak-l','#accounts':'ak-i','#signin':'account','#focus':'safe','#planner':'planner','#lectures':'library'})[location.hash]||'home')

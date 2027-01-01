@@ -10,6 +10,12 @@ const prefix=session?'icaUser:'+session.user.id+':':'ica:'
 const get=k=>{try{return localStorage.getItem(prefix+k)}catch{}}
 function save(k,v){try{localStorage.setItem(prefix+k,v);return true}catch{alert('Browser storage unavailable. Changes will only last until reload.');return false}}
 let plans=JSON.parse(get('plans')||'[]'),page='home',results=[],generation=0,last='home',current,term='',editing=null
+// Keep schedules and note references from the original public desk.
+if(plans.some(x=>!x.uid)){
+ plans=plans.map(x=>x.uid?x:{...x,uid:crypto.randomUUID(),auto:false})
+ save('plans',JSON.stringify(plans))
+}
+if(!get('index')&&get('noteIndex'))save('index',get('noteIndex'))
 const tile=(id,i,t,s,c='')=>btn('<span class="symbol '+c+'">'+icon(i)+'</span><h3>'+esc(t)+'</h3><small>'+esc(s)+'</small>',call('go',id),'tile')
 const grid=a=>'<div class=grid>'+a.join('')+'</div>'
 const heading=(t,action='')=>'<div class="row between"><h2>'+t+'</h2>'+action+'</div>'
@@ -40,7 +46,7 @@ function go(id){
  else if(id==='plans')main.innerHTML=heading('My schedule',btn('Add class','add()','primary'))+tools()+'<p>Saved in this browser. Join late to start at the elapsed time, or replay from the beginning. Watch any time, even before class. Press play if your browser pauses playback.</p>'+timetable(true)
  else if(id==='notes')main.innerHTML='<h1>My notes</h1><p>Private to this browser profile.</p>'+ (JSON.parse(get('index')||'[]').filter(x=>get(x.id)).map(x=>'<div class=panel><strong>'+esc(x.title)+'</strong><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(get(x.id))+'</p>'+btn('Open lecture',call('review',x.id))+'</div>').join('')||'Notes you write during lectures will appear here.')
  else if(f||id==='lookup'){
- main.innerHTML=(f?btn(esc(p.name),call('go',p.id)):'')+'<h1>'+esc(f?f.name:term)+'</h1>'+(f?'<p>YouTube uploads · @'+esc(f.ytHandle)+' · Unverified channel. Check the creator and syllabus before studying.</p>':heading('Matching faculty')+directory(faculty.filter(x=>[x.name,by(papers,x.subjectId).name].join(' ').toLowerCase().includes(term.toLowerCase()))))
+ main.innerHTML=(f?btn(esc(p.name),call('go',p.id)):'')+'<h1>'+esc(f?f.name:term)+'</h1>'+(f?'<p>'+esc(l.label+' · '+p.name)+' · @'+esc(f.ytHandle)+'</p>':heading('Matching faculty')+directory(faculty.filter(x=>[x.name,by(papers,x.subjectId).name].join(' ').toLowerCase().includes(term.toLowerCase()))))
 
  }else if(l)main.innerHTML=btn(esc(p?l.label:'Study desk'),call('go',p?l.id:'home'))+'<h1>'+esc(p?p.name:l.label)+'</h1>'+heading(p?'Choose faculty':'Choose a paper')+(p?btn('Discuss this paper',call('openRoom',p.id),'accent')+directory(faculty.filter(x=>x.subjectId===id)):grid(l.subjects.map(x=>tile(x.id,'book',x.name,x.code+' · '+x.desc))))
  else main.innerHTML='<h1>Faculty directory</h1><p>Channel handles are unverified. Some may have no imported videos.</p>'+directory(faculty)
@@ -78,15 +84,16 @@ function choicesFor({paper=-1,level=-1,channel='',text='',teacher=''}) {
  const offer=(label,rules,other={})=>list.push({label,rules,...other})
  if(text){offer('Search results',[],{text});return list}
  if(channel){
- if(topic)offer('From @'+channel+' · paper matches',[topic,classWords],{channel})
- if(!topic)offer('Study videos from @'+channel,[classWords],{channel})
- if(teacher)offer('No matching channel lectures. These titles mention '+teacher+'. Check the channel on each card.',topic?[topic]:[classWords],{text:teacher})
+ if(topic)offer('Paper matches from @'+channel,[topic],{channel})
+ else offer('Uploads from @'+channel,[],{channel})
+ return list
  }
- const prefix=channel?'No matching lectures from this faculty. ':''
+ const prefix=''
  if(topic){
  if(course)offer(prefix+'Paper matches across channels',[topic,course,classWords])
  offer(prefix+'Related titles across channels and levels',[topic])
  }
+ if(topic)return list
  if(course)offer(prefix+(topic?'Other '+courseNames[level]+' lectures':'Latest '+courseNames[level]+' lectures'),[course,classWords])
  offer(prefix+(topic||channel?'Other CA lectures':'Latest CA lectures'),[classWords])
  return list
@@ -113,7 +120,7 @@ function showLibrary(options){
  el.append(title,line,buttons);return el
  }
  function start(){
- controller?.abort();run++;filters=choicesFor(options);offset=0;seen=new Set()
+ controller?.abort();run++;filters=choicesFor(options.all?{channel:options.channel}:options);offset=0;seen=new Set()
  cards.replaceChildren();tabs.replaceChildren()
  if(!options.channel&&!options.text&&options.paper==null){
  ['All levels',...courseNames].forEach((label,i)=>{
@@ -121,7 +128,16 @@ function showLibrary(options){
  b.setAttribute('aria-pressed',String((options.level??-1)===i-1));tabs.append(b)
  })
  }
- if(options.channel&&options.paper>=0)tabs.append(buttonFor('More from this channel',()=>{options={channel:options.channel,teacher:options.teacher};start()}))
+ if(options.channel){
+ if(options.paper>=0){
+ tabs.append(buttonFor('All channel uploads',()=>{options.all=true;start()}))
+ tabs.append(buttonFor('View all faculty for this paper',()=>go(papers[options.paper].id)))
+ }
+ if(options.all)tabs.replaceChildren(buttonFor('Back to paper results',()=>{options.all=false;start()}))
+ if(['CAAakashKandoi','CABhanwarBorana'].includes(options.channel)){
+ const link=document.createElement('a');link.href='https://www.youtube.com/@'+options.channel+'/videos';link.target='_blank';link.rel='noopener';link.textContent='Channel on YouTube ↗';tabs.append(link)
+ }
+ }
  if(!previews())tabs.append(buttonFor('Enable YouTube previews',()=>{pending=()=>{if(host.isConnected)start()};showNotice()},'accent'))
  load()
  }
@@ -150,7 +166,11 @@ function showLibrary(options){
  if(!seen.size&&rows.length<13&&filters.length>1){filters.shift();offset=0;continue}
  msg.textContent=seen.size?f.label:'No matching uploads. Try a different title or paste a YouTube link.'
  if(rows.length>12)foot.append(buttonFor('Load more lectures',load,'accent'))
- if(!seen.size)foot.append(buttonFor('Browse latest lectures',()=>{options={};start()}),buttonFor('Add lecture',()=>add()))
+ if(!seen.size){
+ if(options.channel)msg.textContent=options.all?'No uploads from this channel are in our library yet. You can still add a video link.':'No cached titles match this paper for '+options.teacher+'. Check all channel uploads or add a video link.'
+ else foot.append(buttonFor('Browse latest lectures',()=>go('library')))
+ foot.append(buttonFor('Add lecture',()=>add()))
+ }
  return
  }
  }catch{

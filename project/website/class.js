@@ -51,6 +51,7 @@ $('#editor').onsubmit=e=>{
  const newRows=slots(start,mode,count).map((time,i)=>({...item,start:time,auto,uid:crypto.randomUUID(),series:editing||count>1?series:null,...(list?{id:'pl_'+list+'_'+(pos+i),pos:pos+i}:{})}))
  if(newRows.some(row=>other.some(x=>x.start===row.start)))return warn('One of these times already has a class. Pick another time.')
  plans=other.concat(newRows);put('plans',plans);$('dialog').close();go('plans')
+ if(auto&&!ready()){pending=()=>go('plans');showNotice()}
 }
 function removeSeries(id){if(confirm('Remove every class in this series?')){plans=plans.filter(x=>x.series!==id);put('plans',plans);go(page)}}
 function tools(){
@@ -199,5 +200,5 @@ function safePage(){
  <button class=primary onclick="add()">Schedule a class</button><p>For book study, pause your timer whenever you switch away from the tab.</p><button class=accent onclick="go('timer')">Set a focus timer</button></div>
  <div class=panel><h2>Chrome companion</h2><p>Optional desktop extension for timed blocking of new Instagram, YouTube and selected adult-site visits. You choose the domains, duration and optional class opening time. It cannot filter every adult page, close existing tabs or block installed apps.</p>
  <p>For wider filtering use <a href="https://www.google.com/safesearch" target=_blank rel=noopener>Google SafeSearch</a> for search results and device-level content controls for apps.</p>
- <p><a href="https://intellectca-study-tj.berrygerbil2048.chatgpt.site/companion.html" target=_blank rel=noopener>Private setup and source</a></p><small>The companion is a separate developer preview. No extension installation is required for lectures.</small></div></div>`
+ <p><a href="https://github.com/tusharjain7366-png/Intellectca/tree/progress/ist-community-20270101/project/companion" target=_blank rel=noopener>Chrome extension source and setup</a></p><small>The companion is a separate developer preview. No extension installation is required for lectures.</small></div></div>`
 }

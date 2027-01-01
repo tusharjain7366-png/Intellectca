@@ -247,7 +247,7 @@ const SUPABASE_URL = 'https://yeshziuhucvaeupyugdg.supabase.co';
    "level": "inter",
    "subjectId": "i-aa",
    "name": "CA Aakash Kandoi",
-   "ytHandle": "CAFinalwithAkashKandoi"
+   "ytHandle": "CAAakashKandoi"
   },
   {
    "id": "ng-i",
@@ -317,7 +317,7 @@ const SUPABASE_URL = 'https://yeshziuhucvaeupyugdg.supabase.co';
    "level": "inter",
    "subjectId": "i-tax",
    "name": "CA Bhanwar Borana",
-   "ytHandle": "BhanwarBorana"
+   "ytHandle": "CABhanwarBorana"
   },
   {
    "id": "vb-i",
@@ -436,7 +436,7 @@ const SUPABASE_URL = 'https://yeshziuhucvaeupyugdg.supabase.co';
    "level": "final",
    "subjectId": "l-fr",
    "name": "CA Aakash Kandoi",
-   "ytHandle": "CAFinalwithAkashKandoi"
+   "ytHandle": "CAAakashKandoi"
   },
   {
    "id": "aa-l",
@@ -569,7 +569,7 @@ const SUPABASE_URL = 'https://yeshziuhucvaeupyugdg.supabase.co';
    "level": "final",
    "subjectId": "l-dt",
    "name": "CA Bhanwar Borana",
-   "ytHandle": "BhanwarBorana"
+   "ytHandle": "CABhanwarBorana"
   },
   {
    "id": "aa-ld",
