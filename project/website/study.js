@@ -11,7 +11,7 @@ function openPrivacy(){$('#notice').close();pending=null;go('privacy')}
 function agree(){
  allowed=true
  if($('#notice').open){$('#notice').close();const next=pending;pending=null;next()}
- else loadFeed()
+ else go(page)
 }
 function privacy(){
  main.innerHTML=`<h1>Privacy & terms</h1><p>IntellectCA · Private testing for adults · 1 January 2027</p>
