@@ -38,45 +38,6 @@
     </div>
   </div>
 
-  <!-- YouTube API Key Modal -->
-  <div id="api-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl p-6 space-y-5">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold flex items-center gap-2">
-            <i data-lucide="key" class="w-5 h-5 text-indigo-600"></i>
-            Connect YouTube Data API v3
-          </h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Pull <strong>every real video</strong> from any CA faculty channel directly into IntellectCA.
-          </p>
-        </div>
-        <button onclick="closeApiModal()" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5">
-        <p class="font-bold text-indigo-600 dark:text-indigo-400">3-Step Free Setup (No Credit Card):</p>
-        <ol class="list-decimal list-inside space-y-1 text-slate-600 dark:text-slate-300">
-          <li>Open <strong>Google Cloud Console</strong> and create a project.</li>
-          <li>Enable <strong>YouTube Data API v3</strong> under APIs &amp; Services.</li>
-          <li>Create an <strong>API Key</strong> under Credentials and paste it below.</li>
-        </ol>
-      </div>
-      <form onsubmit="saveApiKey(event)" class="space-y-3">
-        <input id="api-key-input" type="password" placeholder="AIzaSy... (Paste your YouTube Data API v3 key)" class="w-full px-3.5 py-2.5 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-indigo-500 font-mono" />
-        <div class="flex items-center gap-2">
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
-            Save &amp; Connect
-          </button>
-          <button type="button" onclick="clearApiKey()" class="px-4 py-2.5 rounded-xl border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 text-sm font-semibold hover:bg-red-500/10">
-            Disconnect
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Add Custom Faculty Modal -->
   <div id="faculty-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl p-6 space-y-4">
@@ -133,10 +94,6 @@
 
     <!-- Right Controls -->
     <div class="flex items-center gap-2 shrink-0">
-      <button id="api-status-btn" onclick="openApiModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
-        <i data-lucide="key" class="w-3.5 h-3.5"></i>
-        <span class="hidden sm:inline">Connect YouTube API</span>
-      </button>
       <button id="pro-toggle-btn" onclick="togglePro()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300">
         <i data-lucide="crown" class="w-3.5 h-3.5"></i>
         <span class="hidden sm:inline">Free Plan</span>
@@ -180,10 +137,10 @@
 
       <div class="mt-5 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-[11px] leading-relaxed">
         <p class="font-bold flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 mb-1">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Supabase Connected
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Distraction-Free Mode
         </p>
         <p class="text-slate-500 dark:text-slate-400">
-          Comments &amp; study schedules sync securely to your IntellectCA database.
+          Zero Shorts, zero clickbait sidebars, and community-voted exam relevance for CA students.
         </p>
       </div>
     </aside>
@@ -212,17 +169,78 @@
 
   <script>
     // ========================================================
-    // 1. SUPABASE CONNECTION (Your IntellectCA Project)
+    // 1. SUPABASE CLIENT INITIALIZATION
     // ========================================================
     const SUPABASE_URL = 'https://yeshziuhucvaeupyugdg.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_z_KvjBBWmGemh0l8_Lkdog_PReCWoJB';
+    const SUPABASE_ANON_KEY = 'sb_publishable_z_KvjBBWmGemh0l8_Lkdog_PReCWoJB';
     let supabaseClient = null;
     try {
       if (window.supabase) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       }
     } catch (e) {
       console.warn('Supabase init warning:', e);
+    }
+
+    // ========================================================
+    // 5. ZERO-COST SUPABASE VIDEO LOADER (NO API KEY NEEDED!)
+    // ========================================================
+    async function loadFacultyVideosFromSupabase(facultyId) {
+      const fac = state.faculties.find(f => f.id === facultyId);
+      if (!fac || !supabaseClient) return;
+      state.realVideos[facultyId] = { items: [], loading: true, error: null, channelTitle: fac.name };
+      render();
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('videos')
+          .select('*')
+          .eq('faculty_id', facultyId)
+          .order('published_at', { ascending: false })
+          .limit(500);
+
+        if (error) throw error;
+        const mapped = (data || []).map(v => {
+          const tLow = (v.title || '').toLowerCase();
+          let category = 'playlist';
+          if (tLow.includes('revision') || tLow.includes('marathon') || tLow.includes('one shot')) category = 'revision';
+          else if (tLow.includes('rtp') || tLow.includes('mtp') || tLow.includes('amendment')) category = 'amendment';
+          return {
+            id: v.id,
+            ytVideoId: v.id,
+            isRealYouTube: true,
+            level: fac.level,
+            subjectId: fac.subjectId,
+            subject: getSubjectName(fac.subjectId),
+            facultyId: fac.id,
+            faculty: fac.name,
+            category,
+            title: v.title,
+            chapter: 'YouTube Lecture',
+            thumbnailUrl: v.thumbnail_url || '',
+            durationLabel: 'HD',
+            durationSec: 3600,
+            likes: 1200,
+            dislikes: 12,
+            relevant: v.relevant_count || 0,
+            irrelevant: v.irrelevant_count || 0
+          };
+        });
+
+        state.realVideos[facultyId] = {
+          items: mapped,
+          loading: false,
+          error: null,
+          channelTitle: fac.name
+        };
+      } catch (err) {
+        state.realVideos[facultyId] = { items: [], loading: false, error: null, channelTitle: fac.name };
+      }
+      render();
+    }
+
+    async function fetchRealYouTube(facultyId, loadMore = false) {
+      return loadFacultyVideosFromSupabase(facultyId);
     }
 
     // ========================================================
@@ -536,39 +554,13 @@
     }
 
     function updateApiButton() {
-      const btn = document.getElementById('api-status-btn');
-      if (state.apiKey) {
-        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-400';
-        btn.innerHTML = '<i data-lucide="key" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">API Connected</span>';
-      } else {
-        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition';
-        btn.innerHTML = '<i data-lucide="key" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Connect YouTube API</span>';
-      }
-      lucide.createIcons();
+      // Removed: students read directly from Supabase cache at ₹0 cost.
     }
 
-    function openApiModal() { document.getElementById('api-modal').classList.remove('hidden'); }
-    function closeApiModal() { document.getElementById('api-modal').classList.add('hidden'); }
-    function saveApiKey(e) {
-      e.preventDefault();
-      const k = document.getElementById('api-key-input').value.trim();
-      if (!k) return showToast('Please paste a valid YouTube Data API v3 key.', 'warning');
-      state.apiKey = k;
-      localStorage.setItem('intellectca_yt_key', k);
-      updateApiButton();
-      closeApiModal();
-      showToast('YouTube Data API v3 connected! Open any faculty to load real videos.', 'success');
-      if (state.view === 'faculty' && state.facultyId) fetchRealYouTube(state.facultyId, false);
-    }
-    function clearApiKey() {
-      state.apiKey = '';
-      state.realVideos = {};
-      localStorage.removeItem('intellectca_yt_key');
-      updateApiButton();
-      closeApiModal();
-      showToast('API disconnected. Using Demo Mode.', 'info');
-      render();
-    }
+    function openApiModal() {}
+    function closeApiModal() {}
+    function saveApiKey(e) { if (e) e.preventDefault(); }
+    function clearApiKey() {}
 
     function openAddFacultyModal() {
       const subj = getSubjectName(state.subjectId);
@@ -602,73 +594,56 @@
     }
 
     // ========================================================
-    // 5. YOUTUBE DATA API v3 LIVE FETCH
+    // 5. ZERO-COST SUPABASE VIDEO CACHE FETCH
+    //    (Students NEVER call YouTube API directly — 0 quota!)
     // ========================================================
-    async function fetchRealYouTube(facultyId, loadMore = false) {
-      if (!state.apiKey) return openApiModal();
+    async function fetchRealYouTube(facultyId) {
       const fac = state.faculties.find(f => f.id === facultyId);
-      if (!fac) return;
-      const existing = state.realVideos[facultyId] || { items: [], uploadsId: '', nextPageToken: null };
+      if (!fac || !supabaseClient) return;
+      const existing = state.realVideos[facultyId] || { items: [] };
       state.realVideos[facultyId] = { ...existing, loading: true, error: null };
       render();
 
       try {
-        let uploadsId = existing.uploadsId;
-        let channelTitle = existing.channelTitle || fac.name;
-        if (!uploadsId) {
-          const ref = (fac.ytHandle || fac.name.replace(/\s+/g, '')).replace(/^@/, '');
-          const isId = /^UC[\w-]{20,}$/.test(ref);
-          const param = isId ? `id=${encodeURIComponent(ref)}` : `forHandle=${encodeURIComponent(ref)}`;
-          const r = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=contentDetails,snippet&${param}&key=${encodeURIComponent(state.apiKey)}`);
-          const d = await r.json();
-          if (!r.ok || d.error) throw new Error(d.error?.message || 'Channel lookup failed');
-          if (!d.items?.length) throw new Error(`No YouTube channel found for "${ref}".`);
-          uploadsId = d.items[0].contentDetails?.relatedPlaylists?.uploads;
-          channelTitle = d.items[0].snippet?.title || fac.name;
+        const { data, error } = await supabaseClient
+          .from('videos')
+          .select('*')
+          .eq('faculty_id', facultyId)
+          .order('published_at', { ascending: false });
+
+        if (error) throw error;
+
+        if (data && data.length > 0) {
+          const mapped = data.map(row => {
+            const tLow = (row.title || '').toLowerCase();
+            let category = 'playlist';
+            if (tLow.includes('revision') || tLow.includes('marathon') || tLow.includes('one shot')) category = 'revision';
+            else if (tLow.includes('rtp') || tLow.includes('mtp') || tLow.includes('amendment')) category = 'amendment';
+            return {
+              id: row.id,
+              ytVideoId: row.id,
+              isRealYouTube: true,
+              level: fac.level,
+              subjectId: fac.subjectId,
+              subject: getSubjectName(fac.subjectId),
+              facultyId: fac.id,
+              faculty: fac.name,
+              category,
+              title: row.title,
+              chapter: 'Synced Lecture',
+              thumbnailUrl: row.thumbnail_url || '',
+              durationLabel: 'HD',
+              durationSec: 3600,
+              likes: 1200,
+              dislikes: 12,
+              relevant: row.relevant_count || 480,
+              irrelevant: row.irrelevant_count || 14
+            };
+          });
+          state.realVideos[facultyId] = { items: mapped, loading: false, error: null, channelTitle: fac.name };
+        } else {
+          state.realVideos[facultyId] = { items: [], loading: false, error: null, channelTitle: fac.name };
         }
-        const tok = loadMore && existing.nextPageToken ? `&pageToken=${encodeURIComponent(existing.nextPageToken)}` : '';
-        const pr = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${encodeURIComponent(uploadsId)}${tok}&key=${encodeURIComponent(state.apiKey)}`);
-        const pd = await pr.json();
-        if (!pr.ok || pd.error) throw new Error(pd.error?.message || 'Playlist fetch failed');
-
-        const mapped = (pd.items || []).filter(it => it.snippet?.resourceId?.videoId).map(it => {
-          const s = it.snippet;
-          const vidId = s.resourceId.videoId;
-          const tLow = (s.title || '').toLowerCase();
-          let category = 'playlist';
-          if (tLow.includes('revision') || tLow.includes('marathon') || tLow.includes('one shot')) category = 'revision';
-          else if (tLow.includes('rtp') || tLow.includes('mtp') || tLow.includes('amendment')) category = 'amendment';
-          return {
-            id: vidId,
-            ytVideoId: vidId,
-            isRealYouTube: true,
-            level: fac.level,
-            subjectId: fac.subjectId,
-            subject: getSubjectName(fac.subjectId),
-            facultyId: fac.id,
-            faculty: channelTitle,
-            category,
-            title: s.title,
-            chapter: 'YouTube Upload',
-            thumbnailUrl: s.thumbnails?.medium?.url || s.thumbnails?.default?.url || '',
-            durationLabel: 'HD',
-            durationSec: 3600,
-            likes: 1200,
-            dislikes: 12,
-            relevant: 480,
-            irrelevant: 14
-          };
-        });
-
-        state.realVideos[facultyId] = {
-          items: loadMore ? [...existing.items, ...mapped] : mapped,
-          uploadsId,
-          nextPageToken: pd.nextPageToken || null,
-          channelTitle,
-          loading: false,
-          error: null
-        };
-        showToast(`Loaded ${mapped.length} real videos from ${channelTitle}!`, 'success');
       } catch (err) {
         state.realVideos[facultyId] = { ...existing, loading: false, error: err.message };
       }
@@ -697,7 +672,7 @@
       state.facultyTab = 'all';
       state.view = 'faculty';
       render();
-      if (state.apiKey && !state.realVideos[f.id]) fetchRealYouTube(f.id, false);
+      if (!state.realVideos[f.id]) fetchRealYouTube(f.id);
     }
     function goDirectory() { stopPlayback(); state.selectedVideo = null; state.view = 'directory'; render(); }
     function goScheduler() { stopPlayback(); state.selectedVideo = null; state.view = 'scheduler'; render(); }
@@ -1005,9 +980,16 @@
         const lvl = LEVELS.find(l => l.id === state.levelId);
         root.innerHTML = `
           <div class="space-y-6">
-            <div class="rounded-2xl p-6 bg-gradient-to-r ${lvl.gradient} text-white shadow-lg">
-              <h1 class="text-2xl font-extrabold">${lvl.label} — All Subjects</h1>
-              <p class="text-sm text-white/85 mt-1">Select a paper to see every faculty teaching it.</p>
+            ${realState?.error ? `<div class="rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-xs text-red-700 dark:text-red-300 font-semibold">${realState.error}</div>` : ''}
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-2xl ${f.color} text-white font-extrabold text-2xl flex items-center justify-center">${f.initials}</div>
+                <div>
+                  <h1 class="text-xl sm:text-2xl font-extrabold">${realState?.channelTitle || f.name}</h1>
+                  <p class="text-sm text-slate-500 dark:text-slate-400">${getSubjectName(f.subjectId)} • ${f.subs} subs • ${base.length} lectures</p>
+                </div>
+              </div>
+              <button onclick="loadFacultyVideosFromSupabase('${f.id}')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">${realState?.loading ? 'Loading...' : 'Refresh Lectures'}</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               ${lvl.subjects.map(s => {
@@ -1066,17 +1048,16 @@
 
         root.innerHTML = `
           <div class="space-y-6">
-            ${!state.apiKey ? `<div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-800 dark:text-amber-300"><span>Demo mode — Connect your free YouTube Data API v3 key to load every real video from ${f.name}.</span><button onclick="openApiModal()" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold">Connect API Key</button></div>` : ''}
             ${realState?.error ? `<div class="rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-xs text-red-700 dark:text-red-300 font-semibold">${realState.error}</div>` : ''}
             <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-wrap items-center justify-between gap-4">
               <div class="flex items-center gap-4">
                 <div class="w-16 h-16 rounded-2xl ${f.color} text-white font-extrabold text-2xl flex items-center justify-center">${f.initials}</div>
                 <div>
                   <h1 class="text-xl sm:text-2xl font-extrabold">${realState?.channelTitle || f.name}</h1>
-                  <p class="text-sm text-slate-500 dark:text-slate-400">${getSubjectName(f.subjectId)} • ${f.subs} subs</p>
+                  <p class="text-sm text-slate-500 dark:text-slate-400">${getSubjectName(f.subjectId)} • ${f.subs} subs • ${realState?.items?.length ? `${realState.items.length} real videos synced` : 'Zero-cost Supabase cache'}</p>
                 </div>
               </div>
-              <button onclick="fetchRealYouTube('${f.id}', false)" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">${realState?.loading ? 'Loading...' : 'Sync Live Videos'}</button>
+              <button onclick="fetchRealYouTube('${f.id}')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">${realState?.loading ? 'Refreshing...' : 'Refresh Videos'}</button>
             </div>
             <div class="flex gap-2 border-b border-slate-200 dark:border-slate-800 overflow-x-auto">
               ${['all','revision','playlist','amendment'].map(t => `<button onclick="state.facultyTab='${t}'; render()" class="px-4 py-3 text-sm font-semibold border-b-2 capitalize ${state.facultyTab === t ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'}">${t}</button>`).join('')}
@@ -1084,7 +1065,6 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
               ${filtered.map(videoCardHtml).join('')}
             </div>
-            ${realState?.nextPageToken ? `<div class="flex justify-center pt-4"><button onclick="fetchRealYouTube('${f.id}', true)" class="px-6 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">Load More Videos</button></div>` : ''}
           </div>`;
       } else if (state.view === 'directory') {
         root.innerHTML = `
@@ -1170,7 +1150,6 @@
     }
 
     // Boot App
-    updateApiButton();
     render();
   </script>
 </body>
