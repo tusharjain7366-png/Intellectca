@@ -41,6 +41,28 @@ dialog{max-height:90dvh;overflow:auto}label.check{display:flex;gap:9px;align-ite
 @media(max-width:850px){header{gap:3px}.logo{margin-right:0}#search{flex:1}header button{padding:9px}header .primary svg{display:none}}
 @media(max-width:650px){#search{flex-basis:100%}header button{font-size:13px;padding:7px 6px}header button[aria-label="Toggle dark mode"]{display:none}.logo{margin-right:auto}#alarm{top:114px}.locked #lockHelp{display:none}.locked button{font-size:12px}.locked #remaining{font-size:14px}}
 .ist{display:flex;gap:9px;align-items:center;margin:12px 0;font-weight:600}.ist select{width:auto;min-width:0;flex:1;margin:0}.policy{border-left:4px solid var(--ac);font-size:14px;line-height:1.8}.matchFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(174px,1fr));gap:16px}#club select{display:block;width:100%;margin:7px 0 15px}#thread{overflow:auto;max-height:48vh}#thread article{padding:13px 17px;border:1px solid var(--line);border-radius:14px;margin:10px 10% 10px 0;overflow-wrap:anywhere}#thread .mine{margin:10px 0 10px 10%;background:var(--light)}#thread article div{white-space:pre-wrap}#thread button{font-size:12px;padding:4px 0;color:var(--muted)}#club summary{cursor:pointer}#messages{scroll-margin-top:128px}#club .row{flex-wrap:wrap}
+
+#feed{display:block;margin-block:24px}
+#feed .libhead,#feed .libtabs,#feed .libactions,#feed .libfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#feed .libhead{justify-content:space-between;margin-bottom:10px}
+#feed h2{margin:0}
+#feed button{width:auto;margin:0;justify-content:center;font-size:14px;cursor:pointer}
+#feed .libtabs button,#feed [data-refresh],#feed .libfoot button{background:var(--card);color:var(--ink,var(--text));border:1px solid var(--line,var(--border));border-radius:20px;padding:8px 14px}
+#feed button[aria-pressed=true],#feed .libactions .primary{background:#553ecc;color:white;border-color:#553ecc}
+#feed .libmsg{color:var(--muted);font-size:14px;margin:12px 0 16px;line-height:1.6}
+#feed .libcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
+#feed article{background:var(--card);min-width:0;overflow:hidden;border-radius:16px;border:1px solid var(--line,var(--border));display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;margin:0;transition:box-shadow .2s}
+#feed article:hover{box-shadow:0 6px 18px #503ac71a}
+#feed .libopen{display:block;border:none;text-align:left;width:100%;padding:0;background:transparent;border-radius:0}
+#feed .libopen:hover strong{text-decoration:underline}
+#feed .libopen img,#feed .libplaceholder{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:0;margin:0;background:#211c48;color:white}
+#feed .libplaceholder{display:grid;place-items:center;aspect-ratio:4/1;background:linear-gradient(115deg,#29265b,#5a42c8)}
+#feed strong{display:-webkit-box;overflow:hidden;-webkit-line-clamp:3;-webkit-box-orient:vertical;font-size:16px;line-height:1.4;margin:14px 15px 6px;overflow-wrap:anywhere}
+#feed small{margin:0 15px 16px;font-size:12px;overflow-wrap:anywhere;color:var(--muted)}
+#feed .libactions{padding:0 14px 15px;margin-top:auto}
+#feed .libactions button{flex:1;padding:10px;border-radius:10px;border:none;display:flex;align-items:center;justify-content:center}
+#feed .libactions button:not(.primary){background:var(--light,var(--soft));color:var(--ac,var(--accent))}
+#feed .libfoot{justify-content:center;margin-top:18px}
 </style><!--ISC License
 
 Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
@@ -924,44 +946,141 @@ function go(id){
  if(id!=='lookup')$('#query').value=''
  const f=by(faculty,id),p=by(papers,f?.subjectId||id),l=levels.find(x=>x.id===id||x.subjects.includes(p))
  const nav=(k,i,t)=>btn(icon(i)+t,call('go',k),k===(l?.id||id)?'active':'')
- $('aside').innerHTML='<small>Workspace</small>'+nav('home','layout-dashboard','Study desk')+nav('plans','calendar-days','My schedule')+nav('directory','users','Faculty directory')+'<small>CA courses</small>'+levels.map((x,j)=>nav(x.id,groups[j],x.label)).join('')+'<small>Study tools</small>'+nav('timer','timer','Focus timer')+nav('planner','calendar-check','Revision planner')+nav('safe','shield','Safe mode')+ '<small>Community</small>'+nav('rooms','message-circle','Subject groups')+nav('partners','users','Study partners')+'<small>Personal</small>'+nav('notes','notebook-pen','My notes')+nav('pro','sparkles','Explore Pro')+nav('privacy','shield-check','Privacy & terms')
- if(['rooms','partners'].includes(id))community(id)
+ $('aside').innerHTML='<small>Workspace</small>'+nav('home','layout-dashboard','Study desk')+nav('library','book','Lecture feed')+nav('plans','calendar-days','My schedule')+nav('directory','users','Faculty directory')+'<small>CA courses</small>'+levels.map((x,j)=>nav(x.id,groups[j],x.label)).join('')+'<small>Study tools</small>'+nav('timer','timer','Focus timer')+nav('planner','calendar-check','Revision planner')+nav('safe','shield','Safe mode')+ '<small>Community</small>'+nav('rooms','message-circle','Subject groups')+nav('partners','users','Study partners')+'<small>Personal</small>'+nav('notes','notebook-pen','My notes')+nav('pro','sparkles','Explore Pro')+nav('privacy','shield-check','Privacy & terms')
+ if(id==='library')main.innerHTML='<h1>Lecture feed</h1>'
+ else if(['rooms','partners'].includes(id))community(id)
  else if(id==='account')accountPage()
  else if(id==='safe')safePage()
  else if(id==='timer')timerPage()
  else if(id==='planner')planner()
  else if(id==='privacy')privacy()
  else if(id==='pro')offer()
- else if(id==='home')main.innerHTML='<section class=hero><div class=eyebrow>'+new Date().toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',weekday:'long',day:'numeric',month:'long'})+'</div><h1>Your study desk</h1><p>Turn a YouTube playlist into daily classes. Pick a time and plan one video per day.</p>'+btn(icon('calendar-plus')+'Schedule a playlist','add()','primary')+'</section>'+dashboard()+heading('Choose your CA level')+levelTiles+heading('Today and upcoming',btn('View schedule',"go('plans')",'accent'))+timetable(false)
+ else if(id==='home')main.innerHTML='<section class=hero><div class=eyebrow>'+new Date().toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',weekday:'long',day:'numeric',month:'long'})+'</div><h1>Your study desk</h1><p>Turn a YouTube playlist into daily classes. Pick a time and plan one video per day.</p>'+'<div class=row>'+btn('Find a faculty',"go('directory')",'accent')+btn(icon('calendar-plus')+'Schedule a playlist','add()','primary')+'</div>'+'</section>'+dashboard()+heading('Choose your CA level')+levelTiles+heading('Today and upcoming',btn('View schedule',"go('plans')",'accent'))+timetable(false)
  else if(id==='plans')main.innerHTML=heading('My schedule',btn('Add class','add()','primary'))+tools()+'<p>Saved in this browser. Join late to start at the elapsed time, or replay from the beginning. Watch any time, even before class. Press play if your browser pauses playback.</p>'+timetable(true)
  else if(id==='notes')main.innerHTML='<h1>My notes</h1><p>Private to this browser profile.</p>'+ (JSON.parse(get('index')||'[]').filter(x=>get(x.id)).map(x=>'<div class=panel><strong>'+esc(x.title)+'</strong><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(get(x.id))+'</p>'+btn('Open lecture',call('review',x.id))+'</div>').join('')||'Notes you write during lectures will appear here.')
  else if(f||id==='lookup'){
- main.innerHTML=(f?btn(esc(p.name),call('go',p.id)):'')+'<h1>'+esc(f?f.name:term)+'</h1>'+(f?'<p>YouTube uploads · @'+esc(f.ytHandle)+' · Unverified channel. Check the creator and syllabus before studying.</p>':heading('Matching faculty')+directory(faculty.filter(x=>[x.name,by(papers,x.subjectId).name].join(' ').toLowerCase().includes(term.toLowerCase()))))+heading('Lectures',btn(icon('refresh-cw')+'Refresh',call('go',id)))+'<section id=feed></section>'
- results=[];if(ready())loadFeed();else $('#feed').innerHTML=notice()
+ main.innerHTML=(f?btn(esc(p.name),call('go',p.id)):'')+'<h1>'+esc(f?f.name:term)+'</h1>'+(f?'<p>YouTube uploads · @'+esc(f.ytHandle)+' · Unverified channel. Check the creator and syllabus before studying.</p>':heading('Matching faculty')+directory(faculty.filter(x=>[x.name,by(papers,x.subjectId).name].join(' ').toLowerCase().includes(term.toLowerCase()))))
+
  }else if(l)main.innerHTML=btn(esc(p?l.label:'Study desk'),call('go',p?l.id:'home'))+'<h1>'+esc(p?p.name:l.label)+'</h1>'+heading(p?'Choose faculty':'Choose a paper')+(p?btn('Discuss this paper',call('openRoom',p.id),'accent')+directory(faculty.filter(x=>x.subjectId===id)):grid(l.subjects.map(x=>tile(x.id,'book',x.name,x.code+' · '+x.desc))))
  else main.innerHTML='<h1>Faculty directory</h1><p>Channel handles are unverified. Some may have no imported videos.</p>'+directory(faculty)
+ if(id==='library'||id==='home'||id==='lookup'||l||id==='directory'){
+ const box=document.createElement('section');box.id='feed'
+ if(id==='home')main.querySelector('.hero').after(box)
+ else if(id==='directory'||id==='lookup')main.querySelector('h1').after(box)
+ else main.append(box)
+ showLibrary(f?{paper:papers.indexOf(p),level:levels.indexOf(l),channel:f.ytHandle,teacher:f.name.replace(/^CA /,'')}:p?{paper:papers.indexOf(p),level:levels.indexOf(l)}:l?{level:levels.indexOf(l)}:id==='lookup'?{text:term}:{})
+ }
  icons()
 }
 function directory(a){return a.length?grid(a.map(f=>tile(f.id,'user-round',f.name,by(levels,f.level).label+' · '+by(papers,f.subjectId).name))):'<p>No matching faculty.</p>'}
 $('#search').onsubmit=e=>{e.preventDefault();term=$('#query').value.trim();if(term)go('lookup')}
-async function loadFeed(){
- const g=generation,feed=$('#feed'), f=by(faculty,page), offset=results.length
- const q=new URLSearchParams({select:'id,title,published_at,channel',order:'published_at.desc,id.asc,channel.asc',limit:25,offset})
- if(f)q.set('channel','eq.'+f.ytHandle)
- else q.set('title','ilike.*'+term.replace(/[%_*\\]/g,' ')+'*')
- const renderFeed=tail=>{
- feed.innerHTML=grid(results.map((v,i)=>'<div class=panel><button class=thumb onclick="play(results['+i+'])"><img loading=lazy alt="" src="https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg"><strong>'+esc(v.title)+'</strong></button><small>YouTube · @'+esc(v.channel)+' · '+new Date(v.published_at).toLocaleDateString('en-IN')+'</small><div class=row>'+btn('Watch','play(results['+i+'])','primary')+btn('Schedule','add(results['+i+'])')+'</div></div>'))+tail
- }
- renderFeed('Loading lectures…')
- try{
- const r=await fetch(SUPABASE_URL+'/rest/v1/ica_lectures?'+q,{headers:{apikey:SUPABASE_ANON_KEY},signal:AbortSignal.timeout(12000)})
- if(!r.ok)throw Error()
- const rows=await r.json()
- if(g!==generation)return
- results.push(...rows.slice(0,24).filter(x=>valid(x.id)))
- renderFeed(rows.length>24?btn('Load more','loadFeed()'):results.length?'':'<p>No matching uploads yet. You can add a YouTube link.</p>')
- }catch{if(g===generation)renderFeed('<p>The lecture catalogue is unavailable. Try again later or use a YouTube link.</p>'+btn('Add lecture','add()','primary'))}
+// Shared catalogue. Queries read only the public lecture cache.
+const paperTopics=[
+ 'accounting|accounts|depreciation|journal entries|partnership accounts','business law|foundation.*law|law.*foundation','quantitative aptitude|business math|logical reasoning|statistics|foundation.*math','economics|national income',
+ 'adv(anced)?[ .]+account|inter[ |:-]+account|accounting standard','inter.*law|law.*inter|corporate law|companies act','inter.*(tax|gst| dt )|(tax|gst| dt ).*inter','costing|cost accounting|marginal cost|standard cost','inter.*audit|audit.*inter','financial management|strategic management|inter.*(fm|sm)([^a-z]|$)',
+ 'financial reporting|ind[ -]?as[ -]?[0-9]|(^|[^a-z])fr([^a-z]|$)','advanced financial management|(^|[^a-z])afm([^a-z]|$)|portfolio management|derivatives','final.*audit|audit.*final|advanced audit','(^|[^a-z])direct tax|(^|[^a-z])dt([^a-z]|$)|income tax|international taxation','(^|[^a-z])(idt|gst)([^a-z]|$)|indirect tax|customs|place of supply','integrated business|(^|[^a-z])ibs([^a-z]|$)'
+]
+const classWords='lecture|revision|marathon|one[ -]?shot|chapter|questions?|class [0-9]|practice|concept|solved|mcq|(^|[^a-z])(pyq|rtp|mtp|day[ -]*[0-9])'
+const unwanted='#[ ]*(yt)?short|youtube ?short|new batch|announcement|giveaway|unboxing|vlog|enroll now|admission open|revision strategy|^tips|^how to tackle|struggling with'
+const courseNames=['CA Foundation','CA Inter','CA Final']
+const courseTerms=['foundation','ca[ -]?inter','ca[ -]?final']
+function catalogueQuery(filters,offset){
+ const q=new URLSearchParams({select:'id,title,channel,published_at',order:'published_at.desc,id.asc,channel.asc',limit:13,offset})
+ q.append('title','not.imatch.'+unwanted)
+ if(filters.channel)q.set('channel','eq.'+filters.channel)
+ if(filters.text)q.append('title','ilike.*'+filters.text.replace(/[%_*\\]/g,' ').trim().slice(0,120)+'*')
+ for(const pattern of filters.rules||[])q.append('title','imatch.'+pattern)
+ return q
 }
+function choicesFor({paper=-1,level=-1,channel='',text='',teacher=''}) {
+ const topic=paperTopics[paper],course=courseTerms[level],list=[]
+ const offer=(label,rules,other={})=>list.push({label,rules,...other})
+ if(text){offer('Search results',[],{text});return list}
+ if(channel){
+ if(topic)offer('From @'+channel+' · paper matches',[topic,classWords],{channel})
+ if(!topic)offer('Study videos from @'+channel,[classWords],{channel})
+ if(teacher)offer('No matching channel lectures. These titles mention '+teacher+'. Check the channel on each card.',topic?[topic]:[classWords],{text:teacher})
+ }
+ const prefix=channel?'No matching lectures from this faculty. ':''
+ if(topic){
+ if(course)offer(prefix+'Paper matches across channels',[topic,course,classWords])
+ offer(prefix+'Related titles across channels and levels',[topic])
+ }
+ if(course)offer(prefix+(topic?'Other '+courseNames[level]+' lectures':'Latest '+courseNames[level]+' lectures'),[course,classWords])
+ offer(prefix+(topic||channel?'Other CA lectures':'Latest CA lectures'),[classWords])
+ return list
+}
+function showLibrary(options){
+ const host=document.querySelector('#feed')
+ if(!host)return
+ host.innerHTML='<div class="libhead"><h2>YouTube lectures</h2><button type=button data-refresh>Refresh</button></div><div class=libtabs></div><div class=libmsg role=status></div><div class=libcards></div><div class=libfoot></div>'
+ const find=s=>host.querySelector(s),tabs=find('.libtabs'),cards=find('.libcards'),msg=find('.libmsg'),foot=find('.libfoot')
+ let run=0,controller,filters,offset,seen
+ const buttonFor=(label,fn,cls='')=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=fn;return b}
+ const previews=()=>typeof ready!=='function'||ready()
+ function cardFor(v){
+ const el=document.createElement('article')
+ const title=buttonFor('',()=>play(v),'libopen')
+ const img=previews()?'<img alt="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg">':'<span class=libplaceholder>▶ &nbsp; YouTube lecture</span>'
+ title.innerHTML=img+'<strong>'+esc(v.title)+'</strong>'
+ title.title=v.title
+ const line=document.createElement('small')
+ line.textContent='YouTube · @'+v.channel+' · '+new Date(v.published_at).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'})
+ const buttons=document.createElement('div')
+ buttons.className='libactions'
+ buttons.append(buttonFor('Watch',()=>play(v),'primary'),buttonFor('Schedule',()=>add(v)))
+ el.append(title,line,buttons);return el
+ }
+ function start(){
+ controller?.abort();run++;filters=choicesFor(options);offset=0;seen=new Set()
+ cards.replaceChildren();tabs.replaceChildren()
+ if(!options.channel&&!options.text&&options.paper==null){
+ ['All levels',...courseNames].forEach((label,i)=>{
+ const b=buttonFor(label,()=>{options.level=i-1;start()})
+ b.setAttribute('aria-pressed',String((options.level??-1)===i-1));tabs.append(b)
+ })
+ }
+ if(options.channel&&options.paper>=0)tabs.append(buttonFor('More from this channel',()=>{options={channel:options.channel,teacher:options.teacher};start()}))
+ if(!previews())tabs.append(buttonFor('Enable YouTube previews',()=>{pending=()=>{if(host.isConnected)start()};showNotice()},'accent'))
+ load()
+ }
+ async function load(){
+ const key=run
+ foot.replaceChildren();msg.textContent='Finding lectures…'
+ try{
+ while(filters.length){
+ const f=filters[0]
+ controller=new AbortController()
+ const controllerSafe=controller,timeout=setTimeout(()=>controllerSafe.abort(),14000)
+ let rows
+ try{
+ const res=await fetch(SUPABASE_URL+'/rest/v1/ica_lectures?'+catalogueQuery(f,offset),{headers:{apikey:SUPABASE_ANON_KEY},signal:controllerSafe.signal})
+ if(!res.ok)throw Error()
+ rows=await res.json()
+ if(!Array.isArray(rows))throw Error()
+ }finally{clearTimeout(timeout)}
+ if(key!==run||!host.isConnected)return
+ const batch=rows.slice(0,12)
+ offset+=batch.length
+ for(const v of batch){
+ if(!/^[\w-]{11}$/.test(v.id)||seen.has(v.id))continue
+ seen.add(v.id);cards.append(cardFor(v))
+ }
+ if(!seen.size&&rows.length<13&&filters.length>1){filters.shift();offset=0;continue}
+ msg.textContent=seen.size?f.label:'No matching uploads. Try a different title or paste a YouTube link.'
+ if(rows.length>12)foot.append(buttonFor('Load more lectures',load,'accent'))
+ if(!seen.size)foot.append(buttonFor('Browse latest lectures',()=>{options={};start()}),buttonFor('Add lecture',()=>add()))
+ return
+ }
+ }catch{
+ if(key!==run||!host.isConnected)return
+ msg.textContent='Could not reach the lecture library. You can retry or add a YouTube link.'
+ foot.append(buttonFor('Retry',load,'accent'),buttonFor('Add lecture',()=>add()))
+ }
+ }
+ find('[data-refresh]').onclick=start;start()
+}
+
 function valid(id){return /^[a-zA-Z0-9_-]{11}$/.test(id)}
 function videoId(value){
  try{const u=new URL(value),h=u.hostname.replace(/^(www|m|music)\./,''),[,a,b]=u.pathname.split('/')
@@ -997,7 +1116,7 @@ function add(v,uid=null){
  editing=uid;$('#editor').reset()
  $('#warning').textContent=''
  $('#link').value=v?urlFor(v):''
- $('#titleInput').value=uid?v.title:''
+ $('#titleInput').value=v?.title||''
  $('#position').value=v?.pos||1
  $('#series').hidden=!!uid
  $('#auto').checked=!!v?.auto
@@ -1196,7 +1315,7 @@ function openPrivacy(){$('#notice').close();pending=null;go('privacy')}
 function agree(){
  allowed=true
  if($('#notice').open){$('#notice').close();const next=pending;pending=null;next()}
- else loadFeed()
+ else go(page)
 }
 function privacy(){
  main.innerHTML=`<h1>Privacy & terms</h1><p>IntellectCA · Private testing for adults · 1 January 2027</p>
