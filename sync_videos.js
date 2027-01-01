@@ -1,144 +1,417 @@
-/**
- * IntellectCA — Zero-Cost Daily YouTube-to-Supabase Auto-Sync
- * -----------------------------------------------------------
- * Runs once a day via GitHub Actions (free tier).
- * Fetches ALL real videos from every CA faculty's YouTube Uploads playlist
- * and caches them inside your Supabase `videos` table.
- *
- * Result: 150,000+ students read ONLY from Supabase (0 YouTube API quota used!).
- *
- * Required Environment Variables (stored safely in GitHub Repository Secrets):
- *   - YOUTUBE_API_KEY       : Your free YouTube Data API v3 key
- *   - SUPABASE_URL          : https://yeshziuhucvaeupyugdg.supabase.co
- *   - SUPABASE_SERVICE_KEY  : Your Supabase `secret` / `service_role` key
- */
+// IntellectCA - YouTube Lecture Synchronisation
+// Automated YouTube to Supabase importer
 
-const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
+async function main() {
 
-// List of faculties to sync (matches IDs in index.html)
-const FACULTIES = [
-  { id: 'ng-f', level: 'foundation', subject_id: 'f-acc', name: 'CA Nitin Goel', yt_handle: 'CANitinGoel' },
-  { id: 'aa-f', level: 'foundation', subject_id: 'f-acc', name: 'CA Anshul Agrawal', yt_handle: 'CAAnshulAgrawal' },
-  { id: 'hm-f', level: 'foundation', subject_id: 'f-acc', name: 'CA Hardik Manchanda', yt_handle: 'CAHardikManchanda' },
-  { id: 'pw-fa', level: 'foundation', subject_id: 'f-acc', name: 'CA Wallah by PW', yt_handle: 'CAWallahbyPW' },
-  { id: 'ac-f', level: 'foundation', subject_id: 'f-law', name: 'Arjun Chhabra ACT', yt_handle: 'ArjunChhabraTutorial' },
-  { id: 'ig-f', level: 'foundation', subject_id: 'f-law', name: 'CA Indresh Gandhi', yt_handle: 'CAIndreshGandhi' },
-  { id: 'sg-f', level: 'foundation', subject_id: 'f-law', name: 'CA Shantam Gupta', yt_handle: 'CAShantamGupta' },
-  { id: 'pp-f', level: 'foundation', subject_id: 'f-qa', name: 'CA Pranav Popat', yt_handle: 'CAPranavPopat' },
-  { id: 'lk-f', level: 'foundation', subject_id: 'f-eco', name: 'Love Kaushik', yt_handle: 'LoveKaushik' },
-  { id: 'mv-f', level: 'foundation', subject_id: 'f-eco', name: 'CA Mohnish Vora', yt_handle: 'CAMohnishVora' },
-  { id: 'ak-i', level: 'inter', subject_id: 'i-aa', name: 'CA Aakash Kandoi', yt_handle: 'CAFinalwithAkashKandoi' },
-  { id: 'ng-i', level: 'inter', subject_id: 'i-aa', name: 'CA Nitin Goel', yt_handle: 'CANitinGoel' },
-  { id: 'ss-i', level: 'inter', subject_id: 'i-law', name: 'CA Shubham Singhal', yt_handle: 'CAShubhamSinghal' },
-  { id: 'bb-i', level: 'inter', subject_id: 'i-tax', name: 'CA Bhanwar Borana', yt_handle: 'BhanwarBorana' },
-  { id: 'vb-i', level: 'inter', subject_id: 'i-tax', name: 'CA Vishal Bhattad', yt_handle: 'VishalBhattad' },
-  { id: 'sk-i', level: 'inter', subject_id: 'i-aud', name: 'CA Shubham Keswani', yt_handle: 'ShubhamKeswani' },
-  { id: 'na-i', level: 'inter', subject_id: 'i-aud', name: 'CA Neeraj Arora', yt_handle: 'NeerajArora' },
-  { id: 'ak-l', level: 'final', subject_id: 'l-fr', name: 'CA Aakash Kandoi', yt_handle: 'CAFinalwithAkashKandoi' },
-  { id: 'aa-l', level: 'final', subject_id: 'l-fr', name: 'CA Ajay Agarwal', yt_handle: 'CAAjayAgarwal' },
-  { id: 'pj-l', level: 'final', subject_id: 'l-afm', name: 'CA Pratik Jagati', yt_handle: 'CAPratikJagati' },
-  { id: 'sk-l', level: 'final', subject_id: 'l-aud', name: 'CA Shubham Keswani', yt_handle: 'ShubhamKeswani' },
-  { id: 'bb-l', level: 'final', subject_id: 'l-dt', name: 'CA Bhanwar Borana', yt_handle: 'BhanwarBorana' },
-  { id: 'vb-l', level: 'final', subject_id: 'l-idt', name: 'CA Vishal Bhattad', yt_handle: 'VishalBhattad' }
-];
+const handles = `
+CANitinGoel
+CAAnshulAgrawal
+CAHardikManchanda
+CAWallahbyPW
+ArjunChhabraTutorial
+CAGurpreetSingh
+CAIndreshGandhi
+CAShantamGupta
+CAPranavPopat
+CANishantKumar
+AnuragChauhan
+VishwasCA
+LoveKaushik
+CAHarshadJaju
+CAMohnishVora
+CAFinalwithAkashKandoi
+CAParveenSharma
+CAParveenJindal
+CAJaiChawla
+CAShubhamSinghal
+CAAmitPopli
+BhanwarBorana
+VishalBhattad
+CAArvindTuli
+CAJasmeetSingh
+CAVijaySarda
+CAVinodReddy
+CASunilKeswani
+CARahulGarg
+ShubhamKeswani
+NeerajArora
+CARishabhJain
+CAKapilGoyal
+CAKishanKumar
+CAAjayAgarwal
+CAPratikJagati
+CASarthakJain
+CAChinmayaHegde
+CAPradnyaMundada
+CAPavanKarmele
+CARohitChipper
+CAPankajGarg
+CAAartiLahoti
+CAPragneshKanabar
+CAHemantSomani
+CAAbhishekBansal
+CAJyotiDeshwal
+CAAarishKhan
+CAAtulAgarwal
+CASiddharthAgarwal
+CAVinodGupta
+CAKaranSheth
+CAAkshanshGarg
+CARiddhiBaghmar
+CAYashvantMangal
+CAAmitTated
+`.trim().split(/\s+/);
 
-// Helper: Upsert rows into Supabase REST API
-async function supabaseUpsert(table, rows) {
-  if (!rows.length) return;
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
-    method: 'POST',
-    headers: {
-      apikey: SUPABASE_SERVICE_KEY,
-      Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
-      'Content-Type': 'application/json',
-      Prefer: 'resolution=merge-duplicates'
-    },
-    body: JSON.stringify(rows)
-  });
+const base =
+  'https://yeshziuhucvaeupyugdg.supabase.co/rest/v1/ica_';
+
+const {
+  SUPABASE_SERVICE_KEY: key,
+  YOUTUBE_API_KEY: youtube
+} = process.env;
+
+if (!key || !youtube) {
+  throw Error('Missing GitHub Actions secrets');
+}
+
+const now = () => new Date().toISOString();
+
+async function request(url, opts, label) {
+  let res;
+
+  try {
+    res = await fetch(url, {
+      ...opts,
+      signal: AbortSignal.timeout(18000),
+      redirect: 'error'
+    });
+  } catch {
+    throw Error(label + ' connection failed');
+  }
+
   if (!res.ok) {
-    const errText = await res.text();
-    console.error(`Supabase upsert failed for ${table}:`, errText);
-  }
-}
+    const error = await res.json().catch(() => ({}));
 
-// Helper: Get Uploads Playlist ID for a YouTube @handle
-async function getUploadsPlaylistId(handle) {
-  const url = `https://www.googleapis.com/youtube/v3/channels?part=contentDetails&forHandle=${encodeURIComponent(handle)}&key=${encodeURIComponent(YOUTUBE_API_KEY)}`;
-  const res = await fetch(url);
-  const data = await res.json();
-  if (!res.ok || !data.items || !data.items.length) return null;
-  return data.items[0].contentDetails?.relatedPlaylists?.uploads || null;
-}
+    const reason =
+      error.error?.errors?.[0]?.reason ||
+      error.code ||
+      '';
 
-// Helper: Fetch ALL videos (paginated, 50 per page = 1 quota unit per page)
-async function fetchAllPlaylistVideos(playlistId, facultyId, maxPages = 10) {
-  const videos = [];
-  let pageToken = '';
-  for (let page = 0; page < maxPages; page++) {
-    const tokenParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '';
-    const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${encodeURIComponent(playlistId)}${tokenParam}&key=${encodeURIComponent(YOUTUBE_API_KEY)}`;
-    const res = await fetch(url);
-    const data = await res.json();
-    if (!res.ok || !data.items) break;
-
-    for (const item of data.items) {
-      const s = item.snippet;
-      const vidId = s?.resourceId?.videoId;
-      if (!vidId) continue;
-      videos.push({
-        id: vidId,
-        faculty_id: facultyId,
-        title: s.title,
-        thumbnail_url: s.thumbnails?.medium?.url || s.thumbnails?.default?.url || '',
-        published_at: s.publishedAt || new Date().toISOString()
-      });
-    }
-
-    if (!data.nextPageToken) break;
-    pageToken = data.nextPageToken;
-  }
-  return videos;
-}
-
-async function run() {
-  if (!YOUTUBE_API_KEY || !SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
-    console.error('Missing required environment variables.');
-    process.exit(1);
+    throw Error(
+      label + ' HTTP ' + res.status + ' ' + reason
+    );
   }
 
-  console.log(`Starting IntellectCA sync for ${FACULTIES.length} faculties...`);
+  return res;
+}
 
-  // 1. Ensure all faculties exist in Supabase
-  await supabaseUpsert(
-    'faculties',
-    FACULTIES.map(({ id, level, subject_id, name, yt_handle }) => ({
-      id,
-      level,
-      subject_id,
-      name,
-      yt_handle
-    }))
+// Supabase database connection
+
+async function db(path, method = 'GET', rows) {
+
+  const headers = {
+    apikey: key,
+    Prefer: 'resolution=merge-duplicates,return=minimal',
+    'Content-Type': 'application/json'
+  };
+
+  if (key.startsWith('eyJ')) {
+    headers.Authorization = 'Bearer ' + key;
+  }
+
+  const res = await request(
+    base + path,
+    {
+      method,
+      headers,
+      body: JSON.stringify(rows)
+    },
+    'Supabase ' + path.split('?')[0]
   );
 
-  // 2. Fetch and save ALL videos per faculty
-  for (const fac of FACULTIES) {
-    try {
-      const uploadsId = await getUploadsPlaylistId(fac.yt_handle);
-      if (!uploadsId) {
-        console.warn(`Skipped ${fac.name}: uploads playlist not found for @${fac.yt_handle}`);
-        continue;
+  if (method === 'GET') {
+    return res.json();
+  }
+}
+
+// YouTube API connection and quota management
+
+let calls = 0;
+
+async function yt(endpoint, params) {
+
+  if (++calls > 600) {
+    throw Error('Run budget exhausted');
+  }
+
+  const res = await request(
+    'https://www.googleapis.com/youtube/v3/' +
+      endpoint + '?' + new URLSearchParams(params),
+    {
+      headers: {
+        'X-Goog-Api-Key': youtube
       }
-      const videos = await fetchAllPlaylistVideos(uploadsId, fac.id, 10); // Up to 500 videos per faculty
-      await supabaseUpsert('videos', videos);
-      console.log(`Synced ${videos.length} real videos for ${fac.name}`);
-    } catch (err) {
-      console.error(`Error syncing ${fac.name}:`, err.message);
+    },
+    endpoint
+  );
+
+  const json = await res.json();
+
+  if (!Array.isArray(json.items)) {
+    throw Error('Unexpected ' + endpoint + ' response');
+  }
+
+  return json;
+}
+
+// Fetch real public and embeddable videos
+
+async function page(channel, playlist, token) {
+
+  const list = await yt('playlistItems', {
+    playlistId: playlist,
+    part: 'contentDetails',
+    maxResults: 50,
+    ...(token ? { pageToken: token } : {})
+  });
+
+  const ids = [
+    ...new Set(
+      list.items
+        .map(i => i.contentDetails?.videoId)
+        .filter(Boolean)
+    )
+  ];
+
+  if (ids.length) {
+
+    const videos = await yt('videos', {
+      part: 'snippet,status',
+      id: ids.join(',')
+    });
+
+    const rows = videos.items
+      .filter(v =>
+        v.status?.privacyStatus === 'public' &&
+        v.status.embeddable
+      )
+      .map(v => ({
+        channel,
+        id: v.id,
+        title: v.snippet.title,
+        published_at: v.snippet.publishedAt,
+        checked_at: now()
+      }));
+
+    if (rows.length) {
+      await db(
+        'lectures?on_conflict=channel,id',
+        'POST',
+        rows
+      );
+    }
+
+    const skipped = ids.filter(
+      id => !rows.some(r => r.id === id)
+    );
+
+    if (skipped.length) {
+      await db(
+        'lectures?channel=eq.' +
+          encodeURIComponent(channel) +
+          '&id=in.(' + skipped.join(',') + ')',
+        'DELETE'
+      );
     }
   }
 
-  console.log('IntellectCA daily sync complete!');
+  return list.nextPageToken || null;
 }
 
-run();
+// Load previous synchronisation progress
+
+const progress = await db('progress?select=*');
+
+const queue = [];
+
+let failures = 0;
+
+function failed(channel, e) {
+
+  failures++;
+
+  console.error('@' + channel, e.message);
+
+  if (
+    /quotaExceeded|dailyLimitExceeded|HTTP 401|keyInvalid|API_KEY_INVALID/
+      .test(e.message)
+  ) {
+    throw Error('Check project quota and credentials');
+  }
+}
+
+// Save progress after every successful page
+
+async function checkpoint(p, next) {
+
+  p.cursor_token = next;
+
+  if (!next) {
+
+    await db(
+      'lectures?channel=eq.' +
+        encodeURIComponent(p.channel) +
+        '&checked_at=lt.' +
+        encodeURIComponent(p.started),
+      'DELETE'
+    );
+
+    p.finished = now();
+  }
+
+  await db(
+    'progress?on_conflict=channel',
+    'POST',
+    [p]
+  );
+
+  if (next) {
+    queue.push(p);
+  }
+}
+
+// Remove expired cached metadata
+
+await db(
+  'lectures?checked_at=lt.' +
+    encodeURIComponent(
+      new Date(
+        Date.now() - 29 * 86400000
+      ).toISOString()
+    ),
+  'DELETE'
+);
+
+console.log('Starting IntellectCA synchronisation');
+
+// Check latest uploads for every channel
+
+for (const channel of handles) {
+
+  try {
+
+    const old = progress.find(
+      p => p.channel === channel
+    );
+
+    const refresh =
+      !old ||
+      (
+        old.finished &&
+        Date.now() - Date.parse(old.finished) >
+          7 * 86400000
+      );
+
+    const started = now();
+
+    let playlist = old?.playlist;
+
+    if (refresh) {
+
+      const info = await yt('channels', {
+        part: 'contentDetails',
+        forHandle: channel
+      });
+
+      playlist =
+        info.items[0]?.contentDetails
+          ?.relatedPlaylists?.uploads;
+
+      if (!playlist) {
+        throw Error(
+          'Channel handle not found. Verify handle.'
+        );
+      }
+    }
+
+    const next = await page(channel, playlist);
+
+    if (refresh || !next) {
+
+      await checkpoint(
+        {
+          channel,
+          playlist,
+          started,
+          finished: null
+        },
+        next
+      );
+
+    } else if (old.cursor_token) {
+
+      queue.push(old);
+    }
+
+    console.log(
+      '@' + channel + ' latest page checked'
+    );
+
+  } catch (e) {
+
+    failed(channel, e);
+  }
+}
+
+// Continue importing older lectures
+
+while (queue.length && calls <= 598) {
+
+  const p = queue.shift();
+
+  try {
+
+    const next = await page(
+      p.channel,
+      p.playlist,
+      p.cursor_token
+    );
+
+    await checkpoint(p, next);
+
+  } catch (e) {
+
+    if (e.message.includes('invalidPageToken')) {
+
+      await db(
+        'progress?channel=eq.' +
+          encodeURIComponent(p.channel),
+        'DELETE'
+      );
+    }
+
+    failed(p.channel, e);
+  }
+}
+
+// Final synchronisation report
+
+console.log('IntellectCA sync report');
+
+console.log({
+  channels: handles.length,
+  calls,
+  pending: queue.length,
+  failures
+});
+
+if (failures) {
+  process.exitCode = 1;
+}
+
+}
+
+main().catch(e => {
+  console.error(e.message);
+  process.exitCode = 1;
+});
