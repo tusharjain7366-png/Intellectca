@@ -1,15 +1,17 @@
 const put=(k,v)=>save(k,JSON.stringify(v))
 const read=(k,d)=>{try{return JSON.parse(get(k))??d}catch{return d}}
 let pending,allowed=false
-const ready=()=>allowed
+const ready=()=>allowed||Number(get('youtubeUntil'))>Date.now()
 const disclosure=`<p>IntellectCA uses YouTube API Services. Catalogue searches and channel filters go to our Supabase database. Google receives network and device information when thumbnails or players load. Playback may include YouTube ads and recommendations.</p>
 <p>By enabling YouTube you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a> and our privacy terms. Read the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</p>`
-function notice(){return '<div class=panel><h2>Enable YouTube for this visit?</h2>'+disclosure+'<div class=row>'+btn('Agree and enable','agree()','primary')+btn('Privacy & terms','openPrivacy()')+btn('Skip','skip()')+'</div></div>'}
+function notice(){return '<div class=panel><h2>Show YouTube thumbnails and videos?</h2>'+disclosure+'<label class=check><input type=checkbox id=rememberYT>Remember for 30 days in this browser profile</label><div class=row>'+btn('Agree and enable','agree()','primary')+btn('Privacy & terms','openPrivacy()')+btn('Skip','skip()')+'</div></div>'}
+window.addEventListener('storage',e=>{if(e.key===prefix+'youtubeUntil'&&!e.newValue){allowed=false;pending=null;location.reload()}})
 function showNotice(){$('#notice').innerHTML=notice();$('#notice').showModal()}
-function skip(){$('#notice').close();pending=null;go('home')}
+function skip(){$('#notice').close();pending=null}
+function withdraw(){save('youtubeUntil','');allowed=false;pending=null;go('home')}
 function openPrivacy(){$('#notice').close();pending=null;go('privacy')}
 function agree(){
- allowed=true
+ allowed=!$('#rememberYT')?.checked||!save('youtubeUntil',String(Date.now()+30*86400000))
  if($('#notice').open){$('#notice').close();const next=pending;pending=null;next()}
  else go(page)
 }
@@ -21,9 +23,9 @@ function privacy(){
  <h2>Your data</h2>
  <p>Optional adult community features store aliases, profiles, messages, invitations, blocks and reports in Supabase. Group posts are visible to members. Administrators can review messages. Never post sensitive data. Clearing browser data does not erase community records.</p><p>Signing in sends your email and one-time code to Supabase Auth. Your login session lasts in this tab until expiry or sign-out. Clearing study data does not delete your Supabase account. Schedules, video IDs, notes, tasks and timer history stay in this browser profile until you remove them or clear site data. Other people using this profile can access them. Avoid entering sensitive information. Device backups and calendar exports are under your control. Hosting providers may process access logs and IP addresses.</p>
  ${disclosure}
- <p>Your choice lasts until reload or withdrawal. Withdrawing stops future YouTube loads here. It cannot undo data already processed by Google. We do not request Google account access. Use <a href="https://security.google.com/settings/security/permissions" target="_blank" rel="noopener">Google account permissions</a> to review app access. You can also read <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase privacy terms</a>.</p>
+ <p>Your choice lasts until reload unless you remember it for 30 days. You can withdraw it here at any time. Faculty selections are stored locally. Filtering sends paper and channel selections to Supabase. Withdrawing stops future YouTube loads here. It cannot undo data already processed by Google. We do not request Google account access. Use <a href="https://security.google.com/settings/security/permissions" target="_blank" rel="noopener">Google account permissions</a> to review app access. You can also read <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase privacy terms</a>.</p>
  <p>For privacy, copyright or channel corrections, use the <a href="https://github.com/tusharjain7366-png/Intellectca/issues" target=_blank rel=noopener>public project tracker</a> for non-sensitive feedback only. Do not post personal information. Private support is pending.</p>
- <div class=row>${btn('Withdraw YouTube consent','allowed=false;go("home")'.replace('"home"',"'home'"))}${btn('Clear study data','erase()')}</div></section>`
+ <div class=row>${btn('Withdraw YouTube consent','withdraw()')}${btn('Clear study data','erase()')}</div></section>`
 }
 function erase(){
  if(!confirm('Permanently clear this profile’s IntellectCA notes, plans, timer history and preferences in this browser?'))return
@@ -88,7 +90,7 @@ function offer(){
  <div class=split><div class=panel><h2>Free</h2><span class=price>₹0</span><ul><li>Free embedded YouTube lectures</li><li>Recurring classes and lecture lock</li><li>Local notes and focus timer</li></ul>${btn('Browse courses',"go('home')")}</div>
  <div class="panel featured"><span class=pill>Pro · Proposed price</span><h2>Exam planner</h2><span class=price>₹99</span> / month
  <ul><li>Build a plan around articleship hours</li><li>Reschedule missed study blocks</li><li>Review topics after 1, 3, 7 and 15 days</li><li>Export calendar reminders</li></ul>
- ${btn('Try the planner for free',"go('planner')",'primary')}</div></div><p>Pro is for study planning. Watching YouTube is always free. YouTube ads, branding and player controls remain.</p>`
+ ${btn('Try the planner for free',"go('planner')",'primary')}</div></div><p><button class=accent onclick="go('picks')">Try My faculty</button>Pro is for study planning. Watching YouTube is always free. YouTube ads, branding and player controls remain.</p>`
 }
 function allocate(items,p){
  const used={}
@@ -176,4 +178,6 @@ function calendar(){
  a.href=URL.createObjectURL(new Blob([lines.join('\r\n')+'\r\n'],{type:'text/calendar'}))
  a.download='IntellectCA.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-go(({'#classes':'plans','#groups':'rooms','#partners':'partners','#kandoi':'ak-l','#accounts':'ak-i','#signin':'account','#focus':'safe','#planner':'planner','#lectures':'library'})[location.hash]||'home')
+function deepLink(){go(({'#faculty':'picks','#classes':'plans','#groups':'rooms','#partners':'partners','#kandoi':'ak-l','#accounts':'ak-i','#signin':'account','#focus':'safe','#planner':'planner','#lectures':'library'})[location.hash]||'home')}
+window.addEventListener('hashchange',deepLink)
+deepLink()

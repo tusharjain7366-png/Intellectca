@@ -62,3 +62,18 @@ dialog{max-height:90dvh;overflow:auto}label.check{display:flex;gap:9px;align-ite
 #feed .libactions button{flex:1;padding:10px;border-radius:10px;border:none;display:flex;align-items:center;justify-content:center}
 #feed .libactions button:not(.primary){background:var(--light,var(--soft));color:var(--ac,var(--accent))}
 #feed .libfoot{justify-content:center;margin-top:18px}
+.picktabs{margin:22px auto}.picktabs button[aria-pressed=true]{color:white;background:#5843d6}
+.picklist fieldset{margin:0 0 16px;min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px}
+.picklist legend{font-size:17px;font-weight:700;padding:0 6px}
+.picklist fieldset div{display:flex;flex-wrap:wrap;gap:8px}
+.picklist label{padding:10px 13px;cursor:pointer;border-radius:12px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);margin:0;font-size:14px}
+.picklist input{width:17px;height:17px;padding:0;margin:0;accent-color:#5843d6}
+.picklist label:has(:checked){background:var(--light);color:var(--ac);border-color:var(--ac)}
+.picksave{position:sticky;bottom:6px;background:var(--card);padding:12px;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px #19134216}.picksave strong{margin-right:auto}
+.thumbnote{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--light);border-radius:12px;margin:14px 0;padding:10px 16px;font-size:14px}
+#feed .libtabs select{max-width:100%;width:auto;margin:0;border-radius:10px}
+#feed .libtabs .accent{background:var(--light);color:var(--ac)}
+#feed .libmsg{overflow-wrap:anywhere}
+#feed .libplaceholder{aspect-ratio:5/1}
+#notice{max-height:90dvh;overflow:auto}
+@media(max-width:600px){.picklist label{width:100%}.picksave{gap:4px}.picksave button{padding:8px;font-size:13px}.picksave strong{font-size:13px}.picklist fieldset{padding:10px}.picktabs button{padding:8px}.thumbnote{font-size:13px}}

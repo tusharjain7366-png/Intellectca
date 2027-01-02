@@ -33,8 +33,9 @@ function go(id){
  if(id!=='lookup')$('#query').value=''
  const f=by(faculty,id),p=by(papers,f?.subjectId||id),l=levels.find(x=>x.id===id||x.subjects.includes(p))
  const nav=(k,i,t)=>btn(icon(i)+t,call('go',k),k===(l?.id||id)?'active':'')
- $('aside').innerHTML='<small>Workspace</small>'+nav('home','layout-dashboard','Study desk')+nav('library','book','Lecture feed')+nav('plans','calendar-days','My schedule')+nav('directory','users','Faculty directory')+'<small>CA courses</small>'+levels.map((x,j)=>nav(x.id,groups[j],x.label)).join('')+'<small>Study tools</small>'+nav('timer','timer','Focus timer')+nav('planner','calendar-check','Revision planner')+nav('safe','shield','Safe mode')+ '<small>Community</small>'+nav('rooms','message-circle','Subject groups')+nav('partners','users','Study partners')+'<small>Personal</small>'+nav('notes','notebook-pen','My notes')+nav('pro','sparkles','Explore Pro')+nav('privacy','shield-check','Privacy & terms')
- if(id==='library')main.innerHTML='<h1>Lecture feed</h1>'
+ $('aside').innerHTML='<small>Workspace</small>'+nav('home','layout-dashboard','Study desk')+nav('library','book','Lecture feed')+nav('picks','users','My faculty')+nav('plans','calendar-days','My schedule')+nav('directory','users','Faculty directory')+'<small>CA courses</small>'+levels.map((x,j)=>nav(x.id,groups[j],x.label)).join('')+'<small>Study tools</small>'+nav('timer','timer','Focus timer')+nav('planner','calendar-check','Revision planner')+nav('safe','shield','Safe mode')+ '<small>Community</small>'+nav('rooms','message-circle','Subject groups')+nav('partners','users','Study partners')+'<small>Personal</small>'+nav('notes','notebook-pen','My notes')+nav('pro','sparkles','Explore Pro')+nav('privacy','shield-check','Privacy & terms')
+ if(id==='picks')chooseTeachers()
+ else if(id==='library')main.innerHTML='<h1>Lecture feed</h1>'
  else if(['rooms','partners'].includes(id))community(id)
  else if(id==='account')accountPage()
  else if(id==='safe')safePage()
@@ -42,7 +43,7 @@ function go(id){
  else if(id==='planner')planner()
  else if(id==='privacy')privacy()
  else if(id==='pro')offer()
- else if(id==='home')main.innerHTML='<section class=hero><div class=eyebrow>'+new Date().toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',weekday:'long',day:'numeric',month:'long'})+'</div><h1>Your study desk</h1><p>Turn a YouTube playlist into daily classes. Pick a time and plan one video per day.</p>'+'<div class=row>'+btn('Find a faculty',"go('directory')",'accent')+btn(icon('calendar-plus')+'Schedule a playlist','add()','primary')+'</div>'+'</section>'+dashboard()+heading('Choose your CA level')+levelTiles+heading('Today and upcoming',btn('View schedule',"go('plans')",'accent'))+timetable(false)
+ else if(id==='home')main.innerHTML='<section class=hero><div class=eyebrow>'+new Date().toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',weekday:'long',day:'numeric',month:'long'})+'</div><h1>Your study desk</h1><p>Turn a YouTube playlist into daily classes. Pick a time and plan one video per day.</p>'+'<div class=row>'+btn(myChoices().length?'Edit my faculty':'Choose my faculty',"go('picks')",'accent')+btn(icon('calendar-plus')+'Schedule a playlist','add()','primary')+'</div>'+'</section>'+dashboard()+heading('Choose your CA level')+levelTiles+heading('Today and upcoming',btn('View schedule',"go('plans')",'accent'))+timetable(false)
  else if(id==='plans')main.innerHTML=heading('My schedule',btn('Add class','add()','primary'))+tools()+'<p>Saved in this browser. Join late to start at the elapsed time, or replay from the beginning. Watch any time, even before class. Press play if your browser pauses playback.</p>'+timetable(true)
  else if(id==='notes')main.innerHTML='<h1>My notes</h1><p>Private to this browser profile.</p>'+ (JSON.parse(get('index')||'[]').filter(x=>get(x.id)).map(x=>'<div class=panel><strong>'+esc(x.title)+'</strong><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(get(x.id))+'</p>'+btn('Open lecture',call('review',x.id))+'</div>').join('')||'Notes you write during lectures will appear here.')
  else if(f||id==='lookup'){
@@ -74,6 +75,7 @@ const courseTerms=['foundation','ca[ -]?inter','ca[ -]?final']
 function catalogueQuery(filters,offset){
  const q=new URLSearchParams({select:'id,title,channel,published_at',order:'published_at.desc,id.asc,channel.asc',limit:13,offset})
  q.append('title','not.imatch.'+unwanted)
+ if(filters.selection)q.set('or',selectionFilter(filters.selection))
  if(filters.channel)q.set('channel','eq.'+filters.channel)
  if(filters.text)q.append('title','ilike.*'+filters.text.replace(/[%_*\\]/g,' ').trim().slice(0,120)+'*')
  for(const pattern of filters.rules||[])q.append('title','imatch.'+pattern)
@@ -88,17 +90,60 @@ function choicesFor({paper=-1,level=-1,channel='',text='',teacher=''}) {
  else offer('Uploads from @'+channel,[],{channel})
  return list
  }
- const prefix=''
  if(topic){
- if(course)offer(prefix+'Paper matches across channels',[topic,course,classWords])
- offer(prefix+'Related titles across channels and levels',[topic])
+ if(course)offer('Paper matches across channels',[topic,course,classWords])
+ offer('Related titles across channels and levels',[topic])
  }
  if(topic)return list
- if(course)offer(prefix+(topic?'Other '+courseNames[level]+' lectures':'Latest '+courseNames[level]+' lectures'),[course,classWords])
- offer(prefix+(topic||channel?'Other CA lectures':'Latest CA lectures'),[classWords])
+ if(course){offer('Latest '+courseNames[level]+' lectures',[course,classWords]);return list}
+ offer('Latest CA lectures',[classWords])
  return list
 }
+
+function myChoices(){
+ const ids=read('myFaculty',[])
+ return Array.isArray(ids)?faculty.filter(f=>ids.includes(f.id)):[]
+}
+function chooseTeachers(){
+ const saved=myChoices(),chosen=new Set(saved.map(f=>f.id))
+ let level=by(levels,saved[0]?.level)||levels.at(-1)
+ main.innerHTML='<span class=pill>Pro preview · free during beta</span><h1>My faculty</h1><p>Pick one or more teachers per paper. Skip papers you don’t study. Choices stay in this browser profile. Videos are matched by channel and title, so check the teacher on shared channels.</p><div class="row picktabs"></div><div class=picklist></div><div class="row picksave"><strong role=status></strong><button class=primary id=apply>Save my feed</button><button id=clearPicks>Clear choices</button><button id=cancelPick>Cancel</button></div>'
+ const count=()=>{$('.picksave strong').textContent=chosen.size+' selected';$('#apply').textContent=chosen.size?'Save my feed':'Use all lectures'}
+ function draw(){
+ $('.picktabs').innerHTML=levels.map(l=>'<button aria-pressed="'+(l===level)+'">'+esc(l.label)+'</button>').join('')
+ ;[...$('.picktabs').children].forEach((b,i)=>b.onclick=()=>{level=levels[i];draw()})
+ $('.picklist').innerHTML=level.subjects.map(p=>'<fieldset><legend>'+esc(p.name)+'</legend><div>'+faculty.filter(f=>f.subjectId===p.id).map(f=>'<label><input type=checkbox value="'+esc(f.id)+'" '+(chosen.has(f.id)?'checked':'')+'>'+esc(f.name)+'</label>').join('')+'</div></fieldset>').join('')
+ count()
+ }
+ $('.picklist').onchange=async e=>{
+ const x=e.target;x.checked?chosen.add(x.value):chosen.delete(x.value);count()
+ x.parentNode.querySelector('small')?.remove()
+ if(!x.checked)return
+ const f=by(faculty,x.value),tag=document.createElement('small')
+ tag.textContent='Checking…';x.parentNode.append(tag)
+ try{
+ const query=catalogueQuery({channel:f.ytHandle,rules:[paperTopics[papers.findIndex(p=>p.id===f.subjectId)]]},0)
+ query.set('select','id');query.set('limit',1)
+ const res=await fetch(SUPABASE_URL+'/rest/v1/ica_lectures?'+query,{headers:{apikey:SUPABASE_ANON_KEY},signal:AbortSignal.timeout(10000)})
+ if(!res.ok)throw Error()
+ tag.textContent=(await res.json()).length?'Titles found':'No matches yet'
+ }catch{tag.textContent='Availability unknown'}
+ }
+ $('#clearPicks').onclick=()=>{chosen.clear();draw()}
+ $('#cancelPick').onclick=()=>go('home')
+ $('#apply').onclick=()=>{if(put('myFaculty',[...chosen]))go('home')}
+ draw()
+}
+function selectedGroups(picks){
+ return papers.map((p,i)=>({paper:p,pattern:paperTopics[i],handles:picks.filter(f=>f.subjectId===p.id).map(f=>f.ytHandle)})).filter(g=>g.handles.length)
+}
+function selectionFilter(groups){
+ return '('+groups.map(g=>'and(channel.in.('+g.handles.join(',')+'),title.imatch."'+g.pattern+'")').join(',')+')'
+}
 function showLibrary(options){
+ const picks=myChoices(),personal=['home','library'].includes(page)&&picks.length>0
+ let mine=personal,selected='',groups=[]
+
  const host=document.querySelector('#feed')
  if(!host)return
  host.innerHTML='<div class="libhead"><h2>YouTube lectures</h2><button type=button data-refresh>Refresh</button></div><div class=libtabs></div><div class=libmsg role=status></div><div class=libcards></div><div class=libfoot></div>'
@@ -112,6 +157,11 @@ function showLibrary(options){
  const img=previews()?'<img alt="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg">':'<span class=libplaceholder>▶ &nbsp; YouTube lecture</span>'
  title.innerHTML=img+'<strong>'+esc(v.title)+'</strong>'
  title.title=v.title
+ const picture=title.querySelector('img')
+ if(picture)picture.onerror=()=>{
+ if(!picture.dataset.retry){picture.dataset.retry='yes';picture.src='https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';return}
+ const fallback=document.createElement('span');fallback.className='libplaceholder';fallback.textContent='▶  Open lecture';picture.replaceWith(fallback)
+ }
  const line=document.createElement('small')
  line.textContent='YouTube · @'+v.channel+' · '+new Date(v.published_at).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'})
  const buttons=document.createElement('div')
@@ -122,7 +172,19 @@ function showLibrary(options){
  function start(){
  controller?.abort();run++;filters=choicesFor(options.all?{channel:options.channel}:options);offset=0;seen=new Set()
  cards.replaceChildren();tabs.replaceChildren()
- if(!options.channel&&!options.text&&options.paper==null){
+ if(['home','library'].includes(page)){
+ find('h2').textContent=mine?'My lecture feed':'YouTube lectures'
+ if(personal)tabs.append(buttonFor(mine?'Browse everyone':'Back to my feed',()=>{mine=!mine;start()}))
+ if(page==='library')tabs.append(buttonFor(personal?'Edit my faculty':'Choose my faculty',()=>go('picks'),'accent'))
+ }
+ if(mine){
+ groups=selectedGroups(picks).filter(g=>!selected||g.paper.id===selected)
+ const paper=document.createElement('select');paper.setAttribute('aria-label','Filter my papers')
+ paper.add(new Option('All my papers',''))
+ for(const g of selectedGroups(picks))paper.add(new Option(by(levels,picks.find(x=>x.subjectId===g.paper.id).level).label+' · '+g.paper.name,g.paper.id))
+ paper.value=selected;paper.onchange=()=>{selected=paper.value;start()};tabs.prepend(paper)
+ filters=[{selection:groups,label:'Only your channels · '+[...new Set(picks.filter(f=>!selected||f.subjectId===selected).map(f=>f.name))].join(', ')+' · Matched by title. Shared channels may feature guest teachers.'}]
+ }else if(!options.channel&&!options.text&&options.paper==null){
  ['All levels',...courseNames].forEach((label,i)=>{
  const b=buttonFor(label,()=>{options.level=i-1;start()})
  b.setAttribute('aria-pressed',String((options.level??-1)===i-1));tabs.append(b)
@@ -138,7 +200,12 @@ function showLibrary(options){
  const link=document.createElement('a');link.href='https://www.youtube.com/@'+options.channel+'/videos';link.target='_blank';link.rel='noopener';link.textContent='Channel on YouTube ↗';tabs.append(link)
  }
  }
- if(!previews())tabs.append(buttonFor('Enable YouTube previews',()=>{pending=()=>{if(host.isConnected)start()};showNotice()},'accent'))
+ find('.thumbnote')?.remove()
+ if(!previews()){
+ const notice=document.createElement('div');notice.className='thumbnote'
+ const caption=document.createElement('span');caption.textContent='Thumbnails are off until you allow images from YouTube.'
+ notice.append(caption,buttonFor('Show thumbnails',()=>{pending=()=>{if(host.isConnected)start()};showNotice()},'primary'));tabs.after(notice)
+ }
  load()
  }
  async function load(){
@@ -161,13 +228,16 @@ function showLibrary(options){
  offset+=batch.length
  for(const v of batch){
  if(!/^[\w-]{11}$/.test(v.id)||seen.has(v.id))continue
+ if(mine&&!groups.some(g=>g.handles.includes(v.channel)&&new RegExp(g.pattern,'i').test(v.title)))continue
+ if(options.channel&&v.channel!==options.channel)continue
  seen.add(v.id);cards.append(cardFor(v))
  }
  if(!seen.size&&rows.length<13&&filters.length>1){filters.shift();offset=0;continue}
  msg.textContent=seen.size?f.label:'No matching uploads. Try a different title or paste a YouTube link.'
  if(rows.length>12)foot.append(buttonFor('Load more lectures',load,'accent'))
  if(!seen.size){
- if(options.channel)msg.textContent=options.all?'No uploads from this channel are in our library yet. You can still add a video link.':'No cached titles match this paper for '+options.teacher+'. Check all channel uploads or add a video link.'
+ if(mine){msg.textContent='No cached titles match these choices yet. Your feed stays limited to your teachers. Try another paper or add a lecture link.';foot.append(buttonFor('Change teachers',()=>go('picks')))}
+ else if(options.channel)msg.textContent=options.all?'No uploads from this channel are in our library yet. You can still add a video link.':'No cached titles match this paper for '+options.teacher+'. Check all channel uploads or add a video link.'
  else foot.append(buttonFor('Browse latest lectures',()=>go('library')))
  foot.append(buttonFor('Add lecture',()=>add()))
  }
