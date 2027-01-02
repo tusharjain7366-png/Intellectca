@@ -32,6 +32,9 @@ function rulesFor(f){
 function matches(v,f){
  if(v.channel!==f.ytHandle||new RegExp(unwanted,'i').test(v.title))return false
  const rules=rulesFor(f),exclude=rules.pop()
+ // Reject titles crediting another instructor alongside the selected teacher.
+ const rest=v.title.replace(new RegExp('(?:CA[ .-]*)?'+rules[2],'ig'),' ').replace(/\bca[ /&-]*(cma[ /&-]*)?(inter(mediate)?|final|foundation)\b/ig,' ')
+ if(/\bca[ .]+[a-z]{3,}[ .]+[a-z]{3,}\b|\b(?:by|with) +[a-z]+ +(?:sir|ma'am)\b|\b(?:combo lectures|guest lecture)\b/i.test(rest))return false
  return !new RegExp(exclude,'i').test(v.title)&&rules.every(r=>new RegExp(r,'i').test(v.title))
 }
 const roster=candidates.filter(f=>'hm-f hj-f hm-fe ak-i bb-i js-i vc-it vr-i sk-i na-i kg-i ak-l pk-la sk-l jd-l bb-l aa-ld ak-li vs-dt ar-tax'.split(' ').includes(f.id))
@@ -105,7 +108,7 @@ function go(id){
  main.innerHTML=(f?btn(esc(p.name),call('go',p.id)):'')+'<h1>'+esc(f?f.name:term)+'</h1>'+(f?'<p>'+esc(l.label+' · '+p.name)+' · @'+esc(f.ytHandle)+'</p>':heading('Matching faculty')+directory(roster.filter(x=>[x.name,by(papers,x.subjectId).name].join(' ').toLowerCase().includes(term.toLowerCase()))))
 
  }else if(l)main.innerHTML=btn(esc(p?l.label:'Study desk'),call('go',p?l.id:'home'))+'<h1>'+esc(p?p.name:l.label)+'</h1>'+heading(p?'Choose faculty':'Choose a paper')+(p?btn('Discuss this paper',call('openRoom',p.id),'accent')+directory(roster.filter(x=>x.subjectId===id)):grid(l.subjects.map(x=>tile(x.id,'book',x.name,x.code+' · '+x.desc))))
- else main.innerHTML='<h1>Faculty directory</h1><p>Listings require a matching channel and titles naming the teacher, level and paper. Guest appearances and ownership cannot be confirmed from titles alone.</p>'+directory(roster)
+ else main.innerHTML='<h1>Faculty directory</h1><p>Listings require a matching channel and titles naming the teacher, level and paper. We exclude detected joint credits. A title alone cannot establish ownership or identify every presenter.</p>'+directory(roster)
  if(id==='library'||id==='home'||id==='lookup'||l||id==='directory'){
  const box=document.createElement('section');box.id='feed'
  if(id==='home')main.querySelector('.hero').after(box)
