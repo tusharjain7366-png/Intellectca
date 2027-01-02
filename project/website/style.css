@@ -77,3 +77,8 @@ dialog{max-height:90dvh;overflow:auto}label.check{display:flex;gap:9px;align-ite
 #feed .libplaceholder{aspect-ratio:5/1}
 #notice{max-height:90dvh;overflow:auto}
 @media(max-width:600px){.picklist label{width:100%}.picksave{gap:4px}.picksave button{padding:8px;font-size:13px}.picksave strong{font-size:13px}.picklist fieldset{padding:10px}.picktabs button{padding:8px}.thumbnote{font-size:13px}}
+
+#feed .cover{display:block;position:relative}
+#feed .duration{position:absolute;right:7px;bottom:6px;background:#090912ed;color:#fff;font:600 13px/1.25 system-ui;font-variant-numeric:tabular-nums;padding:3px 6px;border-radius:5px}
+#feed .cover .libplaceholder{aspect-ratio:16/9}
+#pinFields input,#unlockCode{display:block;max-width:100%;padding:12px;letter-spacing:.25em}

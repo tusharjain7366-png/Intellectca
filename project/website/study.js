@@ -4,7 +4,7 @@ let pending,allowed=false
 const ready=()=>allowed||Number(get('youtubeUntil'))>Date.now()
 const disclosure=`<p>IntellectCA uses YouTube API Services. Catalogue searches and channel filters go to our Supabase database. Google receives network and device information when thumbnails or players load. Playback may include YouTube ads and recommendations.</p>
 <p>By enabling YouTube you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a> and our privacy terms. Read the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</p>`
-function notice(){return '<div class=panel><h2>Show YouTube thumbnails and videos?</h2>'+disclosure+'<label class=check><input type=checkbox id=rememberYT>Remember for 30 days in this browser profile</label><div class=row>'+btn('Agree and enable','agree()','primary')+btn('Privacy & terms','openPrivacy()')+btn('Skip','skip()')+'</div></div>'}
+function notice(){return '<div class=panel><h2>Enable YouTube thumbnails and playback?</h2>'+disclosure+'<label class=check><input type=checkbox id=rememberYT>Remember for 30 days in this browser profile</label><div class=row>'+btn('Agree and enable YouTube','agree()','primary')+btn('Privacy & terms','openPrivacy()')+btn('Continue without images','skip()')+'</div></div>'}
 window.addEventListener('storage',e=>{if(e.key===prefix+'youtubeUntil'&&!e.newValue){allowed=false;pending=null;location.reload()}})
 function showNotice(){$('#notice').innerHTML=notice();$('#notice').showModal()}
 function skip(){$('#notice').close();pending=null}
@@ -16,14 +16,14 @@ function agree(){
  else go(page)
 }
 function privacy(){
- main.innerHTML=`<h1>Privacy & terms</h1><p>IntellectCA · Adult beta · 1 January 2027</p>
+ main.innerHTML=`<h1>Privacy & terms</h1><p>IntellectCA · Adult beta · 2 January 2027</p>
  <section class=panel><h2>How this preview works</h2>
  <p>This independent study aid is for adult testers aged 18 or older. It has no affiliation with ICAI, YouTube or the listed teachers. Check current syllabus coverage and channel identity yourself. Creators retain rights to their content. No exam result is guaranteed.</p>
  <p>This preview has no checkout, paid subscription, auto-renewal, advertising of our own or tracking pixels. The proposed Pro price is illustrative. You can use the planner and timer without enabling YouTube.</p>
  <h2>Your data</h2>
  <p>Optional adult community features store aliases, profiles, messages, invitations, blocks and reports in Supabase. Group posts are visible to members. Administrators can review messages. Never post sensitive data. Clearing browser data does not erase community records.</p><p>Signing in sends your email and one-time code to Supabase Auth. Your login session lasts in this tab until expiry or sign-out. Clearing study data does not delete your Supabase account. Schedules, video IDs, notes, tasks and timer history stay in this browser profile until you remove them or clear site data. Other people using this profile can access them. Avoid entering sensitive information. Device backups and calendar exports are under your control. Hosting providers may process access logs and IP addresses.</p>
  ${disclosure}
- <p>Your choice lasts until reload unless you remember it for 30 days. You can withdraw it here at any time. Faculty selections are stored locally. Filtering sends paper and channel selections to Supabase. Withdrawing stops future YouTube loads here. It cannot undo data already processed by Google. We do not request Google account access. Use <a href="https://security.google.com/settings/security/permissions" target="_blank" rel="noopener">Google account permissions</a> to review app access. You can also read <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase privacy terms</a>.</p>
+ <p>Your choice lasts until reload unless you remember it for 30 days. You can withdraw it here at any time. Faculty choices and an optional salted PIN verifier stay in this browser. The PIN limits edits only. Public video IDs and durations are cached separately from your choices. Filtering sends paper and channel selections to Supabase. Withdrawing stops future YouTube loads here. It cannot undo data already processed by Google. We do not request Google account access. Use <a href="https://security.google.com/settings/security/permissions" target="_blank" rel="noopener">Google account permissions</a> to review app access. You can also read <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase privacy terms</a>.</p>
  <p>For privacy, copyright or channel corrections, use the <a href="https://github.com/tusharjain7366-png/Intellectca/issues" target=_blank rel=noopener>public project tracker</a> for non-sensitive feedback only. Do not post personal information. Private support is pending.</p>
  <div class=row>${btn('Withdraw YouTube consent','withdraw()')}${btn('Clear study data','erase()')}</div></section>`
 }
