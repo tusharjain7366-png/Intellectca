@@ -4,62 +4,20 @@
 async function main() {
 
 const handles = `
-CANitinGoel
-CAAnshulAgrawal
 CAHardikManchanda
-CAWallahbyPW
-ArjunChhabraTutorial
-CAGurpreetSingh
-CAIndreshGandhi
-CAShantamGupta
-CAPranavPopat
-CANishantKumar
-AnuragChauhan
-VishwasCA
-LoveKaushik
 CAHarshadJaju
-CAMohnishVora
 CAAakashKandoi
-CAParveenSharma
-CAParveenJindal
-CAJaiChawla
-CAShubhamSinghal
-CAAmitPopli
 CABhanwarBorana
-VishalBhattad
-CAArvindTuli
 CAJasmeetSingh
 CAVijaySarda
 CAVinodReddy
-CASunilKeswani
-CARahulGarg
 ShubhamKeswani
 NeerajArora
-CARishabhJain
 CAKapilGoyal
-CAKishanKumar
-CAAjayAgarwal
-CAPratikJagati
-CASarthakJain
-CAChinmayaHegde
-CAPradnyaMundada
 CAPavanKarmele
-CARohitChipper
-CAPankajGarg
-CAAartiLahoti
-CAPragneshKanabar
-CAHemantSomani
-CAAbhishekBansal
 CAJyotiDeshwal
 CAAarishKhan
-CAAtulAgarwal
-CASiddharthAgarwal
-CAVinodGupta
-CAKaranSheth
 CAAkshanshGarg
-CARiddhiBaghmar
-CAYashvantMangal
-CAAmitTated
 `.trim().split(/\s+/);
 
 const base =
@@ -186,10 +144,11 @@ async function page(channel, playlist, token) {
   if (ids.length) {
 
     const videos = await yt('videos', {
-      part: 'snippet,status',
+      part: 'snippet,status,contentDetails',
       id: ids.join(',')
     });
 
+    updateLengths(ids,videos.items)
     const rows = videos.items
       .filter(v =>
         v.status?.privacyStatus === 'public' &&
@@ -294,6 +253,59 @@ await db(
 
 console.log('Starting IntellectCA synchronisation');
 
+// Public asset contains only public YouTube IDs, lengths and check dates.
+const bucket='ica-video-lengths-v1'
+const store=base.split('/rest/')[0]+'/storage/v1/'
+const headers={apikey:key,'Content-Type':'application/json'}
+if(key.startsWith('eyJ'))headers.Authorization='Bearer '+key
+const file=store+'object/'+bucket+'/lengths.json'
+const lengths=Object.create(null)
+let writable=false
+function updateLengths(ids,items){
+ for(const id of ids)delete lengths[id]
+ for(const v of items){
+  const m=/^P(?:(\d+)D)?T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(v.contentDetails?.duration)
+  if(!m||!v.status?.embeddable||v.status.privacyStatus!=='public'||!/^[\w-]{11}$/.test(v.id))continue
+  const [,d=0,h=0,min=0,s=0]=m
+  const seconds=d*86400+h*3600+min*60+Number(s)
+  if(seconds>0)lengths[v.id]=[seconds,Date.now()]
+ }
+}
+async function publish(){
+ if(!writable)return
+ await request(file,{method:'POST',headers:{...headers,'x-upsert':'true','cache-control':'max-age=300'},body:JSON.stringify(lengths)},'Publish durations')
+ console.log('Public video lengths',Object.keys(lengths).length)
+}
+async function backfill(){
+ const buckets=await (await request(store+'bucket',{headers},'List buckets')).json()
+ if(!buckets.some(b=>b.id===bucket)){
+  await request(store+'bucket',{headers,method:'POST',body:JSON.stringify({id:bucket,name:bucket,public:true,allowed_mime_types:['application/json'],file_size_limit:2000000})},'Create lengths bucket')
+ }else{
+  const r=await fetch(file,{headers,redirect:'error',signal:AbortSignal.timeout(18000)})
+  if(r.ok){
+   for(const [id,pair] of Object.entries(await r.json())){
+    if(/^[\w-]{11}$/.test(id)&&Array.isArray(pair)&&pair.length===2&&pair.every(Number.isSafeInteger)&&pair[1]>Date.now()-28*86400000&&pair[1]<=Date.now())lengths[id]=pair
+   }
+  }else if(![400,404].includes(r.status))throw Error('Read durations HTTP '+r.status)
+ }
+ writable=true
+ const missing=new Set()
+ for(let offset=0;offset<50000;offset+=1000){
+  const rows=await db('lectures?select=id&channel=in.('+handles.join(',')+')&order=published_at.desc,id.asc,channel.asc&limit=1000&offset='+offset)
+  for(const {id} of rows)if(!lengths[id]&&/^[\w-]{11}$/.test(id))missing.add(id)
+  if(rows.length<1000)break
+ }
+ const ids=[...missing]
+ for(let i=0;i<ids.length&&calls<450;i+=50){
+  const batch=ids.slice(i,i+50)
+  const videos=await yt('videos',{part:'contentDetails,status',id:batch.join(',')})
+  updateLengths(batch,videos.items)
+  if(i===950)await publish()
+ }
+ await publish()
+}
+try{await backfill()}catch(e){console.error('Duration cache',e.message);process.exitCode=1}
+
 // Check latest uploads for every channel
 
 for (const channel of handles) {
@@ -394,6 +406,7 @@ while (queue.length && calls <= 598) {
   }
 }
 
+await publish()
 // Final synchronisation report
 
 console.log('IntellectCA sync report');
