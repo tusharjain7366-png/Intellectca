@@ -407,6 +407,24 @@ while (queue.length && calls <= 598) {
 }
 
 await publish()
+// Publish one public snapshot after a completed sweep. Never include student records.
+async function publishLibrary(){
+ const rows=[]
+ const fields='id,title,channel,published_at,checked_at'
+ for(let offset=0;offset<100000;offset+=1000){
+  const batch=await db('lectures?select='+fields+'&channel=in.('+handles.join(',')+')&order=channel,id&limit=1000&offset='+offset)
+  rows.push(...batch)
+  if(batch.length<1000)break
+  if(offset===99000)throw Error('Catalogue needs partitioning')
+ }
+ const snapshot=require('./catalogue.cjs')(rows,lengths)
+ const body=JSON.stringify(snapshot)
+ if(Buffer.byteLength(body)>1900000)throw Error('Catalogue needs partitioning')
+ await request(file.replace('lengths.json','catalogue.json'),{method:'POST',headers:{...headers,'x-upsert':'true','cache-control':'max-age=900'},body},'Publish catalogue')
+ console.log('Published',snapshot.rows.length,'unique lecture cards')
+}
+if(writable)await publishLibrary()
+
 // Final synchronisation report
 
 console.log('IntellectCA sync report');
